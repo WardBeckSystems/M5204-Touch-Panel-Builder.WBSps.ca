@@ -6,10 +6,6 @@ use std::sync::Mutex as TestLock;
 
 static ONE: TestLock<()> = TestLock::new(());
 
-/// Sends one POST from JSON. Why: the tests use the same door as the face.
-fn p(v: Value) -> Result<Value, String> {
-    post(v.as_object().unwrap())
-}
 /// Gives the events after `n` as "id what". Why: short to compare.
 fn said(n: u64) -> Vec<String> {
     events(Some(n))["events"].as_array().unwrap().iter().map(|e| format!("{} {}", e["id"].as_str().unwrap(), e["what"].as_str().unwrap())).collect()
