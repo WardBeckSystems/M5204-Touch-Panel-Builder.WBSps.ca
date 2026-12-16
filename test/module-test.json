@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "touchpanel", "minModules": 4, "selectors": {".tp-glass": 1, ".tp-adds [data-tp-do^=add-]": 6}}
+  ],
+  "rust": {"crates": ["wbs-touchpanel"]},
+  "api": [
+    {"path": "/api/touchpanel", "keys": ["page", "pages", "cols", "rows"]}
+  ]
+}

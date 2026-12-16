@@ -1,0 +1,15 @@
+[package]
+name = "wbs-touchpanel"
+description = "TOUCH PANEL BUILDER (the XTM's LOGIC → TOUCH PANEL BUILDER rack): pages of buttons, faders, knobs, meters, lamps and selectors that the user draws; each control is a parameter of the Tap and a block of LOGIC"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+wbs-log.workspace = true
+wbs-plugin.workspace = true
+
+[build-dependencies]
+wbs-plugin-build.workspace = true

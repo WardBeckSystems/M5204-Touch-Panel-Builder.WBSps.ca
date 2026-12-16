@@ -1,0 +1,65 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* TOUCH PANEL BUILDER (Touch-Panel-Builder.WBSps.ca/web/index.ts): PAGES · ADD · the GLASS · CONTROL. Plates and ink from
+   the theme tokens; the glass and its parts are black screens, as the keys of the STREAM DECK. */
+.tp-mod { display: flex; flex-direction: column; gap: 4px; }
+.tp-list { display: flex; flex-direction: column; gap: 2px; }
+.tp-scr { display: block; width: 100%; padding: 2px; border: 0; border-radius: 3px; background: #050607; cursor: pointer; }
+.tp-scr + .tp-scr { margin-top: 2px; }
+.tp-list .tp-scr + .tp-scr { margin-top: 0; }
+div.tp-scr { cursor: default; }
+.tp-none { opacity: 0.35; }
+.tp-scr:focus-visible, .tp-c:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.tp-pages > .tp-wheel { flex: 0 1 96px; min-height: 48px; width: auto; max-width: 86%; margin: 4px auto; } /* it gives way on a low rack: the keys never reach the screw */
+.tp-pages > .wbs-mod-grp { flex: none; }
+.tp-mod .wbs-keys + .wbs-keys { margin-top: 4px; }
+.tp-mod .wbs-key { min-height: 24px; }
+.tp-about .wbs-key, .tp-adds .wbs-key { font-size: 0.6rem; min-height: 34px; }
+/* ADD: six big keys, as tall as the module gives them */
+.tp-adds > .wbs-mod-grp:nth-of-type(2) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.tp-adds > .wbs-mod-grp:nth-of-type(2) > .wbs-keys { flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0, 72px); }
+.tp-adds > .wbs-mod-grp:nth-of-type(2) .wbs-key { min-height: 0; height: 100%; }
+
+.tp-glass { position: relative; flex: 1 1 0; min-height: 0; margin: 2px; border: 1px solid #000; border-radius: 6px; background: #0a0c0e;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 0 40px rgba(0, 0, 0, 0.7); touch-action: none; user-select: none; }
+.tp-glass:fullscreen { margin: 0; border: 0; border-radius: 0; width: 100vw; height: 100vh; }
+.tp-edit { background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: calc(100% / var(--tp-c)) calc(100% / var(--tp-r)); }
+.tp-away { position: absolute; inset: 0; margin: auto; width: 40%; height: 3rem; }
+
+.tp-c { position: absolute; box-sizing: border-box; padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.tp-c .dm-name { min-height: 0; width: 100%; }
+.tp-c .dm-name svg { width: 100%; height: auto; max-height: 100%; display: block; }
+.tp-name, .tp-val { flex: none; width: 100%; }
+.tp-edit .tp-c { cursor: move; }
+.tp-edit .tp-c::after { content: ''; position: absolute; inset: 1px; border: 1px dashed rgba(250, 204, 21, 0.45); border-radius: 4px; pointer-events: none; }
+.tp-edit .tp-c.picked::after { border: 2px solid #facc15; }
+.tp-size { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; cursor: nwse-resize; z-index: 1;
+  background: linear-gradient(135deg, transparent 60%, #facc15 60%); opacity: 0.5; }
+.picked .tp-size { opacity: 1; }
+
+.tp-k-button, .tp-k-selector { cursor: pointer; justify-content: center; }
+.tp-k-button::before, .tp-k-selector::before { content: ''; position: absolute; inset: 3px; z-index: -1; border: 1px solid #000; border-radius: 6px; background: #16191d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 0 rgba(0, 0, 0, 0.6); }
+.tp-glass { isolation: isolate; }
+.tp-c { z-index: 0; }
+.tp-k-button, .tp-k-selector { padding: 8px; }
+.tp-ink { display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 100%; min-height: 0; }
+.tp-g, .tp-k-button.lit .tp-r { display: none; }
+.tp-k-button.lit .tp-g { display: flex; }
+.tp-k-button.lit::before { background: #0c2414; box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.6), 0 0 12px rgba(34, 197, 94, 0.55); }
+.tp-k-button.held::before { transform: translateY(1px); }
+
+.tp-lamp { flex: 1 1 0; min-height: 0; aspect-ratio: 1; max-width: 60%; border-radius: 50%; background: #2c3036; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.lit .tp-lamp { background: #4ade80; box-shadow: 0 0 12px #22c55e; }
+
+.tp-k-fader, .tp-k-knob { cursor: grab; }
+.tp-track { position: relative; flex: 1 1 0; min-height: 0; width: 100%; margin: 9px 0; }
+.tp-track::before { content: ''; position: absolute; inset: 0; margin: 0 auto; width: 5px; border-radius: 3px; background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.tp-cap { position: absolute; left: 50%; bottom: calc(var(--tp-v, 0) * 100%); width: min(44px, 80%); height: 18px; transform: translate(-50%, 50%); border-radius: 3px;
+  background: linear-gradient(#5a6068, #33383e 45%, #f4f1e6 46% 54%, #33383e 55%, #1b1e22); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+.tp-knob { flex: 1 1 0; min-height: 0; aspect-ratio: 1; max-width: 100%; }
+.tp-knob svg { width: 100%; height: 100%; display: block; }
+.tp-bar { position: relative; flex: 1 1 0; min-height: 0; width: min(26px, 80%); overflow: hidden; border-radius: 2px; background: linear-gradient(to top, #16a34a 0 65%, #eab308 65% 88%, #dc2626 88%); }
+.tp-bar > i { position: absolute; inset: 0 0 auto; height: calc((1 - var(--tp-v, 0)) * 100%); background: #101316; }
+/* the last group stays clear of the foot and its screw */
+.tp-adds > .wbs-mod-grp:nth-of-type(3) { flex: none; margin-bottom: 22px; }
