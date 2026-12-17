@@ -106,7 +106,7 @@ M5204: in: data only, no audio; out: data only, no audio.
 
 M5204: in: nothing; out: data only, no audio.
 
-Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `touchpanel/page` is `GetTouchpanelPage` and `SetTouchpanelPage`.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `touchpanel/page` is `GetTouchpanelPage` and `SetTouchpanelPage`; by OSC, the address `/touchpanel/page`.
 <!-- /made:io -->
 
 ## API
