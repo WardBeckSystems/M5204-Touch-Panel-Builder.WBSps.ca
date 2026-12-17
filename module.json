@@ -7,7 +7,7 @@
       "view": "touchpanel",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "core": { "repo": "WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
       "engine": { "plugin": "touchpanel", "device": "touchpanel" },
       "io": { "in": "data", "out": "data" },
       "guide": [
@@ -27,7 +27,7 @@
       "view": "touchpanel",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "core": { "repo": "WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
       "engine": { "plugin": "touchpanel", "device": "touchpanel" },
       "io": { "in": "data", "out": "data" },
       "guide": [
@@ -47,7 +47,7 @@
       "view": "touchpanel",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "core": { "repo": "WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
       "engine": { "plugin": "touchpanel", "device": "touchpanel" },
       "io": { "in": "none", "out": "data" },
       "guide": [
@@ -66,7 +66,7 @@
       "view": "touchpanel",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "core": { "repo": "WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
       "engine": { "plugin": "touchpanel", "device": "touchpanel" },
       "io": { "in": "data", "out": "data" },
       "guide": [

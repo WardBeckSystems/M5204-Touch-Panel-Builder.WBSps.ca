@@ -3,10 +3,10 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M5204 Touch Panel** | THE PANEL THAT YOU DRAW | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
-| **M5204 Touch Panel Pages** | THE PAGES OF THE TOUCH PANEL | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
-| **M5204 Touch Panel Add** | ADDS A CONTROL TO THE PAGE | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
-| **M5204 Touch Panel Control** | WHAT THE PICKED CONTROL DOES | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+| **M5204 Touch Panel** | THE PANEL THAT YOU DRAW | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+| **M5204 Touch Panel Pages** | THE PAGES OF THE TOUCH PANEL | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+| **M5204 Touch Panel Add** | ADDS A CONTROL TO THE PAGE | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+| **M5204 Touch Panel Control** | WHAT THE PICKED CONTROL DOES | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 The TOUCH PANEL BUILDER (model number **M5204**, on each of its faces) lets you draw your own touch panel: pages of buttons, faders, knobs, meters, lamps and
@@ -208,7 +208,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-touchpanel`](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-touchpanel`](https://github.com/WardBeckSystems/M5204-Touch-Panel-Builder.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|
