@@ -111,7 +111,8 @@ export class TouchPanelView {
       `<button type="button" class="wbs-key${on ? ' active' : ''}" data-tp-do="${act}" aria-pressed="${on}" title="${esc(title)}"${off || !panel.online ? ' disabled' : ''}>${label}</button>`;
     const keys = (n: number, ...k: string[]) => `<div class="wbs-keys" style="--wbs-keys:${n}">${k.join('')}</div>`;
     const grp = (title: string, body: string) => `<div class="wbs-mod-grp${idle}" data-title="${title}">${body}</div>`;
-    const mod = (u: number, cls: string, does: string, body: string) => `<section class="wbs-mod ir-mod tp-mod ${cls}" data-rack-units="${u}" style="--rack-units:${u}" aria-label="TOUCH PANEL ${does}">
+    // data-card: the card of the face (module.json name); the foot of the glass is a page name that the user changes
+    const mod = (u: number, cls: string, card: string, does: string, body: string) => `<section class="wbs-mod ir-mod tp-mod ${cls}" data-card="${card}" data-rack-units="${u}" style="--rack-units:${u}" aria-label="TOUCH PANEL ${does}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>${body}<div class="wbs-mod-does">${does}</div></section>`;
     const scr = (act: string, text: string, title: string, colour: 'yellow' | 'red' = 'red') => `<button type="button" class="tp-scr" data-tp-do="${act}" title="${esc(title)}"${panel.online ? '' : ' disabled'}>${dotName(text, 8, '', colour)}</button>`;
 
@@ -125,15 +126,15 @@ export class TouchPanelView {
     ].join('');
 
     this.el.innerHTML = `<div class="wbs-bay ir-bay tp-bay">
-      ${mod(1, 'tp-pages', 'PAGES', grp('PAGES', `<div class="tp-list">${list}</div>`)
+      ${mod(1, 'tp-pages', 'Touch Panel Pages', 'PAGES', grp('PAGES', `<div class="tp-list">${list}</div>`)
         + `<div class="tp-wheel lg-wheel" role="slider" tabindex="0" aria-label="Pages" aria-valuemin="1" aria-valuemax="${pages.length}" aria-valuenow="${page + 1}">${wheelArt('tpWheel')}</div>`
         + grp('PANEL', keys(1, key('edit', 'EDIT', this.edit ? 'Editing. Push to use the panel' : 'Edit the panel', this.edit))
         + keys(2, key('new', 'NEW', 'A new page', false, !this.edit), key('del', 'DEL', 'Delete this page (asks first)', false, !this.edit || pages.length < 2)) + keys(1, key('full', 'FULL', 'The glass on the whole screen (Esc ends it)'))))}
-      ${mod(1, 'tp-adds', 'ADD', grp('ADD', keys(1, ...KINDS.map((k) => key(`add-${k}`, k.toUpperCase(), `Add a ${k} to the page`, false, !this.edit))))
+      ${mod(1, 'tp-adds', 'Touch Panel Add', 'ADD', grp('ADD', keys(1, ...KINDS.map((k) => key(`add-${k}`, k.toUpperCase(), `Add a ${k} to the page`, false, !this.edit))))
         + grp('PICKED', keys(2, key('copy', 'COPY', 'Copy the picked control', false, !c), key('delete', 'DEL', 'Delete the picked control', false, !c))))}
-      ${mod(7, 'tp-panel', esc(this.page.name), `<div class="tp-glass${this.edit ? ' tp-edit' : ''}${idle}" style="--tp-c:${cols};--tp-r:${rows}" role="group" aria-label="Panel ${esc(this.page.name)}">${this.page.controls.map((x) => this.html(x)).join('')}
+      ${mod(7, 'tp-panel', 'Touch Panel', esc(this.page.name), `<div class="tp-glass${this.edit ? ' tp-edit' : ''}${idle}" style="--tp-c:${cols};--tp-r:${rows}" role="group" aria-label="Panel ${esc(this.page.name)}">${this.page.controls.map((x) => this.html(x)).join('')}
         ${panel.online ? '' : `<div class="tp-away">${dotName('NO TAP', 8)}</div>`}</div>`)}
-      ${mod(1, 'tp-about', 'CONTROL', about || grp('CONTROL', `<div class="tp-scr">${dotName(this.edit ? 'PICK ONE' : 'EDIT', 8)}</div>`))}
+      ${mod(1, 'tp-about', 'Touch Panel Control', 'CONTROL', about || grp('CONTROL', `<div class="tp-scr">${dotName(this.edit ? 'PICK ONE' : 'EDIT', 8)}</div>`))}
     </div>`;
     // The browser leaves the full screen when its element goes: ask for the new glass (allowed only right after a hand).
     if (full) void this.el.querySelector('.tp-glass')?.requestFullscreen().catch(() => {});
