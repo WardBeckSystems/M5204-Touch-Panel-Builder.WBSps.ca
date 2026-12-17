@@ -1,6 +1,6 @@
 # TOUCH PANEL BUILDER
 
-The TOUCH PANEL BUILDER lets you draw your own touch panel: pages of buttons, faders, knobs, meters, lamps and
+The TOUCH PANEL BUILDER (model number **M5204**, on each of its faces) lets you draw your own touch panel: pages of buttons, faders, knobs, meters, lamps and
 selectors on a sheet of glass.
 
 - The XTM shows it under **LOGIC → TOUCH PANEL BUILDER**.

@@ -2,7 +2,7 @@
   "view": "touchpanel",
   "modules": [
     {
-      "model": "",
+      "model": "M5204",
       "keys": 5,
       "lit": [
         0
@@ -21,13 +21,13 @@
       ]
     },
     {
-      "model": "",
+      "model": "M5204",
       "keys": 8,
       "lit": [],
       "dm": []
     },
     {
-      "model": "",
+      "model": "M5204",
       "keys": 0,
       "lit": [],
       "dm": [
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "M5204",
       "keys": 0,
       "lit": [],
       "dm": [

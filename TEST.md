@@ -20,7 +20,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 
 ## Test by hand
 
-1. Open LOGIC → TOUCH PANEL BUILDER. Press SYSTEM MUTE. Make sure that it lights green, and that a second press ends it.
+1. Open LOGIC → TOUCH PANEL BUILDER. Make sure that each module shows M5204 at the top right. Press SYSTEM MUTE. Make sure that it lights green, and that a second press ends it.
 2. Drag MASTER VOL. Make sure that the cap stays under your finger and that its screen shows the value.
 3. Push EDIT. Drag a button, then its yellow corner. Make sure that it stays where you leave it.
 4. Push BUTTON in ADD, then TO LOGIC. Make sure that LOGIC opens with the block of the new button.

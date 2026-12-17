@@ -1,0 +1,82 @@
+{
+  "modules": [
+    {
+      "model": "M5204",
+      "name": "Touch Panel",
+      "does": "THE PANEL THAT YOU DRAW",
+      "view": "touchpanel",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "engine": { "plugin": "touchpanel", "device": "touchpanel" },
+      "io": { "in": "data", "out": "data" },
+      "guide": [
+        "PUSH EDIT at PAGES.",
+        "HOLD a control and drag it.",
+        "HOLD its corner to change its size.",
+        "PUSH EDIT again to use the panel.",
+        "PUSH a button on the glass.",
+        "WATCH it light green."
+      ]
+    },
+    {
+      "model": "M5204",
+      "name": "Touch Panel Pages",
+      "foot": "PAGES",
+      "does": "THE PAGES OF THE TOUCH PANEL",
+      "view": "touchpanel",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "engine": { "plugin": "touchpanel", "device": "touchpanel" },
+      "io": { "in": "data", "out": "data" },
+      "guide": [
+        "TURN the wheel to pick a page.",
+        "PUSH EDIT to change the panel.",
+        "PUSH NEW for an empty page.",
+        "PUSH EDIT again to use the panel.",
+        "PUSH FULL.",
+        "WATCH the glass fill the screen."
+      ]
+    },
+    {
+      "model": "M5204",
+      "name": "Touch Panel Add",
+      "foot": "ADD",
+      "does": "ADDS A CONTROL TO THE PAGE",
+      "view": "touchpanel",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "engine": { "plugin": "touchpanel", "device": "touchpanel" },
+      "io": { "in": "none", "out": "data" },
+      "guide": [
+        "PUSH EDIT at PAGES.",
+        "PUSH BUTTON, or another kind.",
+        "WATCH the new control on the glass.",
+        "PUSH COPY for one more like it.",
+        "WATCH the copy beside it."
+      ]
+    },
+    {
+      "model": "M5204",
+      "name": "Touch Panel Control",
+      "foot": "CONTROL",
+      "does": "WHAT THE PICKED CONTROL DOES",
+      "view": "touchpanel",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Touch-Panel-Builder.WBSps.ca", "path": "rust/src", "crate": "wbs-touchpanel" },
+      "engine": { "plugin": "touchpanel", "device": "touchpanel" },
+      "io": { "in": "data", "out": "data" },
+      "guide": [
+        "PUSH EDIT at PAGES.",
+        "PICK a control on the glass.",
+        "PUSH the NAME screen to rename it.",
+        "PICK what it moves at DRIVES.",
+        "PUSH TO LOGIC to write its program.",
+        "WATCH LOGIC open with its block."
+      ]
+    }
+  ]
+}

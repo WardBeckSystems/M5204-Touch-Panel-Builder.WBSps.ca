@@ -26,6 +26,8 @@ import { KINDS, panel, type Control, type Kind, type Page, type ParamInfo } from
 
 /** Escapes text for HTML. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** The model number on each face (the words at the foot tell them apart). Why: hold it for the module's board. */
+const MODEL = 'M5204';
 /** The pages on the list, and the degrees of one detent of the wheel. */
 const LIST = 5, DETENT = 36;
 /** The kinds that have a range. */
@@ -110,7 +112,7 @@ export class TouchPanelView {
     const keys = (n: number, ...k: string[]) => `<div class="wbs-keys" style="--wbs-keys:${n}">${k.join('')}</div>`;
     const grp = (title: string, body: string) => `<div class="wbs-mod-grp${idle}" data-title="${title}">${body}</div>`;
     const mod = (u: number, cls: string, does: string, body: string) => `<section class="wbs-mod ir-mod tp-mod ${cls}" data-rack-units="${u}" style="--rack-units:${u}" aria-label="TOUCH PANEL ${does}">
-      <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div>${body}<div class="wbs-mod-does">${does}</div></section>`;
+      <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>${body}<div class="wbs-mod-does">${does}</div></section>`;
     const scr = (act: string, text: string, title: string, colour: 'yellow' | 'red' = 'red') => `<button type="button" class="tp-scr" data-tp-do="${act}" title="${esc(title)}"${panel.online ? '' : ' disabled'}>${dotName(text, 8, '', colour)}</button>`;
 
     const about = !c ? '' : [
