@@ -1,5 +1,14 @@
 # TOUCH PANEL BUILDER
 
+<!-- made:top -->
+| Module | What it does | Live module | Archive document | Core code |
+|---|---|---|---|---|
+| **M5204 Touch Panel** | THE PANEL THAT YOU DRAW | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+| **M5204 Touch Panel Pages** | THE PAGES OF THE TOUCH PANEL | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+| **M5204 Touch Panel Add** | ADDS A CONTROL TO THE PAGE | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+| **M5204 Touch Panel Control** | WHAT THE PICKED CONTROL DOES | [#touchpanel](https://xtm.wbsps.ca/#touchpanel) | new module | [wbs-touchpanel](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src) |
+<!-- /made:top -->
+
 The TOUCH PANEL BUILDER (model number **M5204**, on each of its faces) lets you draw your own touch panel: pages of buttons, faders, knobs, meters, lamps and
 selectors on a sheet of glass.
 
@@ -17,19 +26,69 @@ selectors on a sheet of glass.
 | The glass | The panel: 24 × 14 squares. EDIT off: the controls work. EDIT on: a drag moves a control, its corner changes its size, a click picks it. |
 | CONTROL | The picked control: its name, how it acts, its range or its choices, what it drives, and TO LOGIC. |
 
-## Make a button start an action
+## Front
 
-1. Push EDIT, then BUTTON. The new button is on the glass and it is the picked control.
-2. Click the yellow screen NAME and type its name.
-3. Push TO LOGIC. LOGIC opens, and the block *when touch panel [your button] is pressed* is on the open program.
-4. Put blocks below it. All the blocks of the panel are in the palette, under TOUCH PANEL.
-5. Set the program to SIMULATE to see what it would do, then to ARMED.
+<!-- made:front -->
+<img src="docs/front.png" alt="The front of the M5204 Touch Panel" width="560">
+<img src="docs/front-m5204-pages.png" alt="The front of the M5204 Touch Panel Pages" height="420">
+<img src="docs/front-m5204-add.png" alt="The front of the M5204 Touch Panel Add" height="420">
+<img src="docs/front-m5204-control.png" alt="The front of the M5204 Touch Panel Control" height="420">
+<!-- /made:front -->
 
-| Block | What it does |
-|---|---|
-| when touch panel … is pressed / is released / changes | Starts the blocks below it. Each press counts, also a very short one. |
-| touch panel … | What the control shows now. |
-| set touch panel … to … | Lights a button or a lamp, moves a fader, a knob or a meter, picks a choice. |
+## In its bucket
+
+<!-- made:bucket -->
+<img src="docs/bucket.png" alt="The whole bucket: TOUCHPANEL in the XTM" width="100%">
+<!-- /made:bucket -->
+
+## Its board
+
+<!-- made:board -->
+Hold the model number M5204 for 0.6 s: the board opens.
+
+<img src="docs/pcb.png" alt="The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT" width="100%">
+<!-- /made:board -->
+
+## How to use
+
+<!-- made:use -->
+Open the XTM at [#touchpanel](https://xtm.wbsps.ca/#touchpanel). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
+
+**M5204 Touch Panel**
+
+1. PUSH EDIT at PAGES.
+2. HOLD a control and drag it.
+3. HOLD its corner to change its size.
+4. PUSH EDIT again to use the panel.
+5. PUSH a button on the glass.
+6. WATCH it light green.
+
+**M5204 Touch Panel Pages**
+
+1. TURN the wheel to pick a page.
+2. PUSH EDIT to change the panel.
+3. PUSH NEW for an empty page.
+4. PUSH EDIT again to use the panel.
+5. PUSH FULL.
+6. WATCH the glass fill the screen.
+
+**M5204 Touch Panel Add**
+
+1. PUSH EDIT at PAGES.
+2. PUSH BUTTON, or another kind.
+3. WATCH the new control on the glass.
+4. PUSH COPY for one more like it.
+5. WATCH the copy beside it.
+
+**M5204 Touch Panel Control**
+
+1. PUSH EDIT at PAGES.
+2. PICK a control on the glass.
+3. PUSH the NAME screen to rename it.
+4. PICK what it moves at DRIVES.
+5. PUSH TO LOGIC to write its program.
+6. WATCH LOGIC open with its block.
+<!-- /made:use -->
 
 ## Controls
 
@@ -40,7 +99,79 @@ selectors on a sheet of glass.
   on, the arrows move a control, Shift + arrows change its size, and Delete deletes it.
 - A control keeps its id for ever (`button-3`). A new name or place does not break a program.
 
+## Ins and outs
+
+<!-- made:io -->
+M5204: in: data only, no audio; out: data only, no audio.
+
+M5204: in: nothing; out: data only, no audio.
+
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `touchpanel/page` is `GetTouchpanelPage` and `SetTouchpanelPage`.
+<!-- /made:io -->
+
 ## API
+
+<!-- made:api -->
+The Tap answers on `http://localhost:8467`. The answers below are from a Tap with no settings, cut where "…" stands. Send a body with `curl -s localhost:8467/<route> -d '<body>'`.
+
+**`GET /api/touchpanel`**
+
+```json
+{
+  "rev": 1797520800301,
+  "page": 0,
+  "pages": [{ "name": "MAIN", "controls": ["… 8 items"] }],
+  "cols": 24,
+  "rows": 14,
+  "kinds": ["button", "fader", "… 4 more"]
+}
+```
+
+**`POST /api/touchpanel`**. The answer is the new state, as `GET` gives it.
+
+```jsonc
+{"add":{"kind":"button","x":2,"y":3}}
+{"set":{"id":"fader-1","value":-10}}
+```
+
+**`GET /api/touchpanel/values`**
+
+```json
+{
+  "rev": 1797520800301,
+  "page": 0,
+  "by": {
+    "fader-1": -60,
+    "meter-2": -60,
+    "meter-3": -60,
+    "button-4": false,
+    "button-5": false,
+    "button-6": false,
+    "knob-7": -60,
+    "lamp-8": false
+  }
+}
+```
+
+**`GET /api/touchpanel/events`**
+
+```json
+{
+  "seq": 1797520800301,
+  "events": [],
+  "values": {
+    "fader-1": -60,
+    "meter-2": -60,
+    "meter-3": -60,
+    "button-4": false,
+    "button-5": false,
+    "button-6": false,
+    "knob-7": -60,
+    "lamp-8": false
+  }
+}
+```
+<!-- /made:api -->
 
 ```
 GET  /api/touchpanel                {rev, page, pages: [{name, controls: [...]}], cols, rows, kinds}
@@ -56,3 +187,139 @@ POST /api/touchpanel                {"press": {"id": "button-1", "down": true}} 
 - Each control that drives no other parameter is itself a parameter of the Tap, `touchpanel/<id>`. Thus IS-07, IS-12 and
   the API card have it too. The name, the range and the choices that they show are those from the start of the Tap (or
   from the time when the control was made).
+
+## Parameters
+
+<!-- made:params -->
+| Path | Label | Kind | Range | Unit | Step |  |
+|---|---|---|---|---|---|---|
+| `touchpanel/page` | TOUCH PANEL · PAGE | number | 0 … 31 | – | 1 | get, set |
+| `touchpanel/fader-<n>`, n = 1 | TOUCH PANEL · MASTER VOL | number | −60 … 10 | dB | 0.5 | get, set |
+| `touchpanel/meter-<n>`, n = 2, 3 | TOUCH PANEL · L PEAK | number | −60 … 0 | dB | 0.5 | get, set |
+| `touchpanel/button-<n>`, n = 4 … 6 | TOUCH PANEL · SYSTEM MUTE | bool | true, false | – | – | get, set |
+| `touchpanel/knob-<n>`, n = 7 | TOUCH PANEL · ROOM GAIN | number | −60 … 10 | dB | 0.5 | get, set |
+| `touchpanel/lamp-<n>`, n = 8 | TOUCH PANEL · ON AIR | bool | true, false | – | – | get, set |
+
+All of them, with their values now: `GET /api/params`.
+<!-- /made:params -->
+
+## Hooks and handles
+
+<!-- made:hooks -->
+### DSP and engine
+
+Crate [`wbs-touchpanel`](https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca/tree/main/rust/src)
+
+| Public item | What it does |
+|---|---|
+| `const COLS: i64 = 24` | The columns of the glass. |
+| `const ROWS: i64 = 14` | The rows of the glass. |
+| `fn default_pages() -> (Vec<Value>, u64)` | Gives the first panel, one of each control (the example page of the APK:OS builder), and the next control number. |
+| `fn plug()` | Plugs TOUCH PANEL BUILDER into the host, reads the saved panel and declares its parameters. |
+| `fn start()` | Reads the saved panel into the state. |
+| `const MAX_PAGES: usize = 32` | The maximum number of pages. |
+| `const MAX_CONTROLS: usize = 128` | The maximum number of controls on a page. |
+| `fn status() -> Value` | GET /api/touchpanel: the pages, the page shown, the size of the glass and the kinds. |
+| `fn values(look: bool) -> Value` | GET /api/touchpanel/values: the page shown and the value of each control. |
+| `fn events(since: Option<u64>) -> Value` | GET /api/touchpanel/events?since=n: what happened after event `n`, the last number, and all the values. |
+| `fn set(id: &str, value: &Value) -> Result<(), String>` | Sets control `id` to `value`. |
+| `fn press(id: &str, down: bool) -> Result<(), String>` | A button pressed (`down`) or released. |
+| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Applies one POST /api/touchpanel (the actions are in the head of this file). |
+
+### Face
+
+| Export | File | What it is |
+|---|---|---|
+| `class TouchPanelView` | [web/index.ts](web/index.ts) | The view of the bucket. |
+| `const KINDS` | [web/panel.ts](web/panel.ts) | The kinds of control, in the order of the ADD keys. |
+| `const panel` | [web/panel.ts](web/panel.ts) | The one panel state. |
+
+`data-*` handles (the code looks for them): `data-tp`, `data-tp-do`, `data-tp-page`.
+
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-card`, `data-is07-skip`, `data-rack-units`, `data-title`, `data-v`.
+<!-- /made:hooks -->
+
+## Build with it
+
+<!-- made:build -->
+The crate `wbs-touchpanel` is a member of the workspace of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap), where this repo is `modules/Touch-Panel-Builder.WBSps.ca`. It builds there, not alone. Another crate of the workspace uses it with:
+
+```toml
+[dependencies]
+wbs-touchpanel = { path = "../../Touch-Panel-Builder.WBSps.ca/rust" }
+```
+
+The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
+
+```rust
+//! Uses the panel without a Tap: presses a button, moves a fader, and reads what a program would see.
+//! Run it with `cargo run -p wbs-touchpanel --example use_it`.
+
+use wbs_touchpanel::{events, press, set, values};
+
+fn main() -> Result<(), String> {
+    let start = events(None)["seq"].as_u64();
+    press("button-4", true)?; // SYSTEM MUTE of the first page: a LATCH button.
+    press("button-4", false)?;
+    set("fader-1", &(-10).into())?; // MASTER VOL, in dB.
+
+    assert_eq!(values(false)["by"]["button-4"], true);
+    for e in events(start)["events"].as_array().into_iter().flatten() {
+        println!("{} {} {}", e["id"], e["what"], e["value"]);
+    }
+    Ok(())
+}
+```
+
+Build and test:
+
+```sh
+git clone --recurse-submodules https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap && cd Ward-Beck-Audio-Tap
+cargo test -p wbs-touchpanel
+cargo run -p wbs-touchpanel --example use_it
+
+# the face, in the XTM
+git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
+npm install && npx vite
+```
+<!-- /made:build -->
+
+## Reuse it
+
+<!-- made:reuse -->
+- **As a Tap plugin**: `wbs-touchpanel` plugs into the Audio Tap. Put it in the dependencies of `host/`; the host finds its `plug()`. Leave it out, and the Tap runs without it.
+- **As a face**: the XTM mounts this repo as `Touch-Panel-Builder.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
+
+  ```ts
+  mountLazy(touchpanelStageEl, () => import('../Touch-Panel-Builder.WBSps.ca/web'), (m, el) => new m.TouchPanelView(el).build());
+  ```
+- **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
+<!-- /made:reuse -->
+
+## Test
+
+<!-- made:test -->
+The tests and the procedure by hand: [TEST.md](TEST.md). From the XTM's folder:
+
+```sh
+node tools/module-test.mjs Touch-Panel-Builder.WBSps.ca
+```
+<!-- /made:test -->
+
+## Make a button start an action
+
+1. Push EDIT, then BUTTON. The new button is on the glass and it is the picked control.
+2. Click the yellow screen NAME and type its name.
+3. Push TO LOGIC. LOGIC opens, and the block *when touch panel [your button] is pressed* is on the open program.
+4. Put blocks below it. All the blocks of the panel are in the palette, under TOUCH PANEL.
+5. Set the program to SIMULATE to see what it would do, then to ARMED.
+
+| Block | What it does |
+|---|---|
+| when touch panel … is pressed / is released / changes | Starts the blocks below it. Each press counts, also a very short one. |
+| touch panel … | What the control shows now. |
+| set touch panel … to … | Lights a button or a lamp, moves a fader, a knob or a meter, picks a choice. |
+
+## Licence
+
+Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
