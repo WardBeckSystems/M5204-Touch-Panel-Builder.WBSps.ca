@@ -8,11 +8,11 @@ fn main() -> Result<(), String> {
     let start = events(None)["seq"].as_u64();
     press("button-4", true)?; // SYSTEM MUTE of the first page: a LATCH button.
     press("button-4", false)?;
-    set("fader-1", &(-10).into())?; // MASTER VOL, in dB.
+    set("fader-1", &(-10).into())?; // `MASTER VOL`, in decibels.
 
     assert_eq!(values(false)["by"]["button-4"], true);
-    for e in events(start)["events"].as_array().into_iter().flatten() {
-        println!("{} {} {}", e["id"], e["what"], e["value"]);
+    for event in events(start)["events"].as_array().into_iter().flatten() {
+        println!("{} {} {}", event["id"], event["what"], event["value"]);
     }
     Ok(())
 }

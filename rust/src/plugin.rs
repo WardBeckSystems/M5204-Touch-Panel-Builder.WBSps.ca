@@ -18,9 +18,9 @@ impl Plugin for TouchPanelPlugin {
     fn name(&self) -> &'static str {
         "touchpanel"
     }
-    /// One device: the panel. Why: the devices list (Discovery, NMOS) shows it.
+    /// One device: the panel. Why: the devices list (Discovery, NMOS (Networked Media Open Specifications)) shows it.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
-        let s = crate::st();
+        let state = crate::panel_state();
         vec![wbs_plugin::Device {
             id: "touchpanel".into(),
             label: "TOUCH PANEL".into(),
@@ -29,22 +29,22 @@ impl Plugin for TouchPanelPlugin {
             writes: vec![],
             reads: vec![],
             endpoints: vec!["/api/touchpanel".into()],
-            extra: serde_json::json!({"page": s.page, "pages": s.pages.len(), "controls": s.controls().count()}),
+            extra: serde_json::json!({"page": state.page, "pages": state.pages.len(), "controls": state.controls().count()}),
         }]
     }
     /// Answers the GET routes. `?look=1` on /values: a person looks. Why: the face, the registry and LOGIC read them.
     fn get(&self, path: &str, query: &str) -> Option<RouteResult> {
-        let q = |k: &str| query.split('&').find_map(|p| p.strip_prefix(k)?.strip_prefix('='));
+        let query_value = |key: &str| query.split('&').find_map(|pair| pair.strip_prefix(key)?.strip_prefix('='));
         match path {
             "/api/touchpanel" => Some(Ok(json_reply(&crate::status()))),
-            "/api/touchpanel/values" => Some(Ok(json_reply(&crate::values(q("look").is_some())))),
-            "/api/touchpanel/events" => Some(Ok(json_reply(&crate::events(q("since").and_then(|s| s.parse().ok()))))),
+            "/api/touchpanel/values" => Some(Ok(json_reply(&crate::values(query_value("look").is_some())))),
+            "/api/touchpanel/events" => Some(Ok(json_reply(&crate::events(query_value("since").and_then(|since| since.parse().ok()))))),
             _ => None,
         }
     }
-    /// Answers POST /api/touchpanel. Why: the face, LOGIC and the API card change the panel here.
+    /// Answers POST /api/touchpanel. Why: the face, LOGIC and the API (Application Programming Interface) card change the panel here.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/touchpanel").then(|| loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v)))
+        (path == "/api/touchpanel").then(|| loads_obj(body).and_then(|posted| crate::post(&posted)).map(|reply| json_reply(&reply)))
     }
 }
 
@@ -65,29 +65,29 @@ pub(crate) fn declare() {
 /// Gives the page and one parameter for each control. A bound control is left out: its parameter is in the registry
 /// already. Why: IS-07, IS-12, the API card and LOGIC read this list.
 pub fn params() -> Vec<Param> {
-    const M: &str = "touchpanel";
-    let mut out = vec![Param::number(M, "touchpanel/page", "TOUCH PANEL · PAGE", 0.0, (crate::MAX_PAGES - 1) as f64, "", 1.0)
+    const MODULE: &str = "touchpanel";
+    let mut out = vec![Param::number(MODULE, "touchpanel/page", "TOUCH PANEL · PAGE", 0.0, (crate::MOST_PAGES - 1) as f64, "", 1.0)
         .read("/api/touchpanel/values", "/page")
         .write("/api/touchpanel", r#"{"page": $v}"#)];
-    let s = crate::st();
-    for c in s.controls().filter(|c| c["path"].is_null()) {
-        let id = c["id"].as_str().unwrap_or_default();
-        let (path, label) = (format!("touchpanel/{id}"), format!("TOUCH PANEL · {}", c["label"].as_str().unwrap_or(id)));
-        let f = |k: &str| c[k].as_f64().unwrap_or(0.0);
-        let p = match c["kind"].as_str().unwrap_or_default() {
-            "button" | "lamp" => Param::boolean(M, path, label),
+    let state = crate::panel_state();
+    for control in state.controls().filter(|control| control["path"].is_null()) {
+        let id = control["id"].as_str().unwrap_or_default();
+        let (path, label) = (format!("touchpanel/{id}"), format!("TOUCH PANEL · {}", control["label"].as_str().unwrap_or(id)));
+        let field = |key: &str| control[key].as_f64().unwrap_or(0.0);
+        let parameter = match control["kind"].as_str().unwrap_or_default() {
+            "button" | "lamp" => Param::boolean(MODULE, path, label),
             "selector" => {
-                let o: Vec<&str> = c["options"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).collect();
-                Param::options(M, path, label, &o)
+                let options: Vec<&str> = control["options"].as_array().into_iter().flatten().filter_map(|option| option.as_str()).collect();
+                Param::options(MODULE, path, label, &options)
             }
-            _ => Param::number(M, path, label, f("min"), f("max"), unit(c["unit"].as_str().unwrap_or_default()), f("step")),
+            _ => Param::number(MODULE, path, label, field("min"), field("max"), unit(control["unit"].as_str().unwrap_or_default()), field("step")),
         };
-        out.push(p.read("/api/touchpanel/values", format!("/by/{id}")).write("/api/touchpanel", format!(r#"{{"set": {{"id": "{id}", "value": $v}}}}"#)));
+        out.push(parameter.read("/api/touchpanel/values", format!("/by/{id}")).write("/api/touchpanel", format!(r#"{{"set": {{"id": "{id}", "value": $v}}}}"#)));
     }
     out
 }
 
 /// Gives the unit as the registry keeps it (a fixed text), or none for a unit that it does not know. Why: `Param::number` takes a `&'static str`.
-fn unit(u: &str) -> &'static str {
-    ["dB", "%", "Hz", "kHz", "ms", "s", "BPM"].into_iter().find(|x| x.eq_ignore_ascii_case(u)).unwrap_or("")
+fn unit(given: &str) -> &'static str {
+    ["dB", "%", "Hz", "kHz", "ms", "s", "BPM"].into_iter().find(|known| known.eq_ignore_ascii_case(given)).unwrap_or("")
 }
