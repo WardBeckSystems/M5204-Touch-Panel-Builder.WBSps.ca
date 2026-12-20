@@ -3,17 +3,17 @@
  * The face of the TOUCH PANEL BUILDER rack (LOGIC → TOUCH PANEL BUILDER).
  *
  * Why: the user asked for it (user, 2026-12-16: "I would like to create a module under the logic controller called Touch
- * Panel Builder", "the buttons should become actions in the scratch"). The model is the builder of APK:OS.
+ * Panel Builder", "the buttons should become actions in the scratch"). The model is the builder of `APK:OS`.
  *
  * Ten modules wide:
- * - PAGES: the pages and their wheel; EDIT; NEW and DEL; FULL (the glass on the whole screen).
- * - ADD: one key for each kind of control, and the control that is picked: COPY, DEL, smaller and larger.
+ * - PAGES: the pages and their wheel; EDIT; NEW and `DEL`; FULL (the glass on the whole screen).
+ * - ADD: one key for each kind of control, and the control that is picked: COPY, `DEL`, smaller and larger.
  * - The GLASS: the panel itself. With EDIT off, the controls work. With EDIT on, a drag moves a control, its corner
  *   changes its size, and a click picks it (arrows move it, Shift + arrows size it, Delete deletes it).
  * - CONTROL: the picked control: its name, how it acts, its range or choices, the parameter that it drives, and TO
  *   LOGIC, which puts its block on the LOGIC canvas.
  *
- * Used by: the XTM's src/app.ts (TouchPanelView). panel.ts holds the state.
+ * Used by: the XTM's (Ward-Beck XTM console) src/app.ts (TouchPanelView). panel.ts holds the state.
  */
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { dotName, twoLines, setDotAlarm, clearDotAlarm } from '../../src/views/xtm/lib/dot-name';
@@ -22,20 +22,20 @@ import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { wheelArt } from '../../src/modules/wheel-art';
 import { knobDrag, knobDragT, wheelT } from '../../src/modules/knob-drag';
 import { blocksToLogic } from '../../src/modules/logic/to-canvas';
-import { KINDS, panel, type Control, type Kind, type Page, type ParamInfo } from './panel';
+import { KINDS, panel, type Control, type Kind, type Page, type ParameterInformation } from './panel';
 
-/** Escapes text for HTML. */
-const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language). */
+const escapeHtml = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The model number on each face (the words at the foot tell them apart). Why: hold it for the module's board. */
 const MODEL = 'M5204';
 /** The pages on the list, and the degrees of one detent of the wheel. */
 const LIST = 5, DETENT = 36;
 /** The kinds that have a range. */
-const ranged = (c: Control) => c.kind === 'fader' || c.kind === 'knob' || c.kind === 'meter';
+const ranged = (control: Control) => control.kind === 'fader' || control.kind === 'knob' || control.kind === 'meter';
 /** The place (0 … 1) of value `v` in the range of `c`. */
-const place = (c: Control, v: unknown): number => Math.min(1, Math.max(0, (Number(v ?? c.min) - c.min!) / (c.max! - c.min!)));
+const place = (control: Control, value: unknown): number => Math.min(1, Math.max(0, (Number(value ?? control.min) - control.min!) / (control.max! - control.min!)));
 /** Gives a number with its unit, for a screen. */
-const shown = (c: Control, v: unknown): string => (v == null ? '--' : `${+Number(v).toFixed(1)}${c.unit ? ` ${c.unit}` : ''}`);
+const shown = (control: Control, value: unknown): string => (value == null ? '--' : `${+Number(value).toFixed(1)}${control.unit ? ` ${control.unit}` : ''}`);
 /** The kinds of parameter that each control can follow. */
 const BINDS: Record<Kind, string[]> = { button: ['bool', 'action'], lamp: ['bool'], fader: ['number'], knob: ['number'], meter: ['number'], selector: ['enum'] };
 
@@ -51,94 +51,94 @@ export class TouchPanelView {
   /** When a drag ended. Why: the browser sends a click on the glass after it, and that click must not let the control go. */
   private movedAt = 0;
 
-  constructor(private el: HTMLElement) {}
+  constructor(private element: HTMLElement) {}
 
   /** Connects the view and draws it. */
   build(): this {
     // The controls are parameters of the Tap (touchpanel/<id>), so they are tallies already: not read from the page again.
-    this.el.setAttribute('data-is07-skip', '');
+    this.element.setAttribute('data-is07-skip', '');
     panel.onChange(() => this.render());
     panel.onValues(() => this.paint());
-    panel.onError((m) => this.alarm(m));
-    panel.watch(this.el);
+    panel.onError((message) => this.alarm(message));
+    panel.watch(this.element);
     this.render();
-    this.el.addEventListener('click', (e) => this.click(e));
-    this.el.addEventListener('pointerdown', (e) => this.down(e));
-    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) this.el.addEventListener(t, (e) => this.release(e as PointerEvent));
-    this.el.addEventListener('wheel', (e) => this.roll(e), { passive: false });
-    this.el.addEventListener('keydown', (e) => this.key(e));
-    this.el.addEventListener('keyup', (e) => this.release(e));
+    this.element.addEventListener('click', (event) => this.click(event));
+    this.element.addEventListener('pointerdown', (event) => this.down(event));
+    for (const eventType of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) this.element.addEventListener(eventType, (event) => this.release(event as PointerEvent));
+    this.element.addEventListener('wheel', (event) => this.roll(event), { passive: false });
+    this.element.addEventListener('keydown', (event) => this.key(event));
+    this.element.addEventListener('keyup', (event) => this.release(event));
     // A button never stays held when the page goes away.
     const letGo = () => { for (const id of this.held) panel.post({ press: { id, down: false } }); this.held.clear(); this.paint(); };
     window.addEventListener('blur', letGo);
     document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
     document.addEventListener('fullscreenchange', () => this.fit());
-    registerApiHover((el) => this.apiOf(el));
+    registerApiHover((element) => this.apiOf(element));
     return this;
   }
 
   /** The page shown. */
-  private get page(): Page { return panel.d.pages[panel.d.page] ?? { name: '', controls: [] }; }
+  private get page(): Page { return panel.reply.pages[panel.reply.page] ?? { name: '', controls: [] }; }
   /** The picked control, when it is on the page shown. */
-  private get pick(): Control | undefined { return this.edit ? this.page.controls.find((c) => c.id === this.picked) : undefined; }
+  private get pick(): Control | undefined { return this.edit ? this.page.controls.find((control) => control.id === this.picked) : undefined; }
   /** Gives the control of an element of the glass. */
-  private of(t: EventTarget | null): [HTMLElement, Control] | null {
-    const el = (t as HTMLElement | null)?.closest?.<HTMLElement>('[data-tp]');
-    const c = el && this.page.controls.find((x) => x.id === el.dataset.tp);
-    return el && c ? [el, c] : null;
+  private of(target: EventTarget | null): [HTMLElement, Control] | null {
+    const element = (target as HTMLElement | null)?.closest?.<HTMLElement>('[data-tp]');
+    const control = element && this.page.controls.find((candidate) => candidate.id === element.dataset.tp);
+    return element && control ? [element, control] : null;
   }
 
   /** The ids before an ADD or a COPY. The control that comes is then the picked one. */
   private had: Set<string> | null = null;
   /** Remembers the ids, so that the next new control gets picked. */
-  private pickNew(): void { this.had = new Set(this.page.controls.map((c) => c.id)); }
+  private pickNew(): void { this.had = new Set(this.page.controls.map((control) => control.id)); }
 
   /** Draws the rack again. Not while a menu is open, and not under a hand that moves a control. */
   private render(): void {
     if (this.dragging || this.hand || this.held.size || document.querySelector('.dm-menu, .dm-kbd')) { this.late = true; return; }
     this.late = false;
-    const came = this.had && this.page.controls.find((x) => !this.had!.has(x.id));
+    const came = this.had && this.page.controls.find((control) => !this.had!.has(control.id));
     if (came) { this.picked = came.id; this.had = null; }
-    const { pages, page, cols, rows } = panel.d, idle = panel.online ? '' : ' ir-idle', c = this.pick;
+    const { pages, page, cols: columns, rows } = panel.reply, idle = panel.online ? '' : ' ir-idle', chosen = this.pick;
     const focus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-tp]')?.dataset.tp;
     const full = document.fullscreenElement?.classList.contains('tp-glass');
     const top = Math.floor(page / LIST) * LIST;
-    const list = Array.from({ length: LIST }, (_, i) => {
-      const p = pages[top + i], on = top + i === page;
-      return p ? `<button type="button" class="tp-scr${on ? ' on' : ''}" data-tp-page="${top + i}" aria-pressed="${on}" title="${esc(p.name)}${on && this.edit ? ': click to rename' : ''}">${dotName(p.name, 8, '', on ? 'green' : 'red')}</button>` : `<div class="tp-scr tp-none">${dotName(' ', 8)}</div>`;
+    const list = Array.from({ length: LIST }, (_, offset) => {
+      const listedPage = pages[top + offset], on = top + offset === page;
+      return listedPage ? `<button type="button" class="tp-scr${on ? ' on' : ''}" data-tp-page="${top + offset}" aria-pressed="${on}" title="${escapeHtml(listedPage.name)}${on && this.edit ? ': click to rename' : ''}">${dotName(listedPage.name, 8, '', on ? 'green' : 'red')}</button>` : `<div class="tp-scr tp-none">${dotName(' ', 8)}</div>`;
     }).join('');
-    const key = (act: string, label: string, title: string, on = false, off = false) =>
-      `<button type="button" class="wbs-key${on ? ' active' : ''}" data-tp-do="${act}" aria-pressed="${on}" title="${esc(title)}"${off || !panel.online ? ' disabled' : ''}>${label}</button>`;
-    const keys = (n: number, ...k: string[]) => `<div class="wbs-keys" style="--wbs-keys:${n}">${k.join('')}</div>`;
-    const grp = (title: string, body: string) => `<div class="wbs-mod-grp${idle}" data-title="${title}">${body}</div>`;
+    const key = (action: string, label: string, title: string, on = false, off = false) =>
+      `<button type="button" class="wbs-key${on ? ' active' : ''}" data-tp-do="${action}" aria-pressed="${on}" title="${escapeHtml(title)}"${off || !panel.online ? ' disabled' : ''}>${label}</button>`;
+    const keys = (keyCount: number, ...keyHtmls: string[]) => `<div class="wbs-keys" style="--wbs-keys:${keyCount}">${keyHtmls.join('')}</div>`;
+    const group = (title: string, body: string) => `<div class="wbs-mod-grp${idle}" data-title="${title}">${body}</div>`;
     // data-card: the card of the face (module.json name); the foot of the glass is a page name that the user changes
-    const mod = (u: number, cls: string, card: string, does: string, body: string) => `<section class="wbs-mod ir-mod tp-mod ${cls}" data-card="${card}" data-rack-units="${u}" style="--rack-units:${u}" aria-label="TOUCH PANEL ${does}">
+    const moduleHtml = (units: number, className: string, card: string, does: string, body: string) => `<section class="wbs-mod ir-mod tp-mod ${className}" data-card="${card}" data-rack-units="${units}" style="--rack-units:${units}" aria-label="TOUCH PANEL ${does}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>${body}<div class="wbs-mod-does">${does}</div></section>`;
-    const scr = (act: string, text: string, title: string, colour: 'yellow' | 'red' = 'red') => `<button type="button" class="tp-scr" data-tp-do="${act}" title="${esc(title)}"${panel.online ? '' : ' disabled'}>${dotName(text, 8, '', colour)}</button>`;
+    const screen = (action: string, text: string, title: string, colour: 'yellow' | 'red' = 'red') => `<button type="button" class="tp-scr" data-tp-do="${action}" title="${escapeHtml(title)}"${panel.online ? '' : ' disabled'}>${dotName(text, 8, '', colour)}</button>`;
 
-    const about = !c ? '' : [
-      grp('NAME', scr('name', c.label, 'Click to rename. LOGIC keeps its blocks: they know the control by its id', 'yellow')),
-      c.kind === 'button' ? grp('ACTS', keys(1, key('momentary', 'MOMENTARY', 'On while it is held', c.mode !== 'latch'), key('latch', 'LATCH', 'Each press changes it', c.mode === 'latch'))) : '',
-      ranged(c) && !c.path ? grp('MAX · MIN · UNIT', scr('max', String(c.max), 'The largest value') + scr('min', String(c.min), 'The smallest value') + scr('unit', c.unit || 'NONE', 'The unit')) : '',
-      c.kind === 'selector' && !c.path ? grp('CHOICES', scr('options', (c.options ?? []).join(','), 'The choices, with commas between them')) : '',
-      grp('DRIVES', scr('bind', c.path ?? 'LOGIC', c.path ? `It drives ${c.path}. Click to change` : 'Only LOGIC uses it. Click to have it drive a parameter of the Tap')),
-      grp('SCRATCH', keys(1, key('logic', 'TO LOGIC', `Put “${c.label}” on the LOGIC canvas as a block`))),
+    const about = !chosen ? '' : [
+      group('NAME', screen('name', chosen.label, 'Click to rename. LOGIC keeps its blocks: they know the control by its id', 'yellow')),
+      chosen.kind === 'button' ? group('ACTS', keys(1, key('momentary', 'MOMENTARY', 'On while it is held', chosen.mode !== 'latch'), key('latch', 'LATCH', 'Each press changes it', chosen.mode === 'latch'))) : '',
+      ranged(chosen) && !chosen.path ? group('MAX · MIN · UNIT', screen('max', String(chosen.max), 'The largest value') + screen('min', String(chosen.min), 'The smallest value') + screen('unit', chosen.unit || 'NONE', 'The unit')) : '',
+      chosen.kind === 'selector' && !chosen.path ? group('CHOICES', screen('options', (chosen.options ?? []).join(','), 'The choices, with commas between them')) : '',
+      group('DRIVES', screen('bind', chosen.path ?? 'LOGIC', chosen.path ? `It drives ${chosen.path}. Click to change` : 'Only LOGIC uses it. Click to have it drive a parameter of the Tap')),
+      group('SCRATCH', keys(1, key('logic', 'TO LOGIC', `Put “${chosen.label}” on the LOGIC canvas as a block`))),
     ].join('');
 
-    this.el.innerHTML = `<div class="wbs-bay ir-bay tp-bay">
-      ${mod(1, 'tp-pages', 'Touch Panel Pages', 'PAGES', grp('PAGES', `<div class="tp-list">${list}</div>`)
+    this.element.innerHTML = `<div class="wbs-bay ir-bay tp-bay">
+      ${moduleHtml(1, 'tp-pages', 'Touch Panel Pages', 'PAGES', group('PAGES', `<div class="tp-list">${list}</div>`)
         + `<div class="tp-wheel lg-wheel" role="slider" tabindex="0" aria-label="Pages" aria-valuemin="1" aria-valuemax="${pages.length}" aria-valuenow="${page + 1}">${wheelArt('tpWheel')}</div>`
-        + grp('PANEL', keys(1, key('edit', 'EDIT', this.edit ? 'Editing. Push to use the panel' : 'Edit the panel', this.edit))
+        + group('PANEL', keys(1, key('edit', 'EDIT', this.edit ? 'Editing. Push to use the panel' : 'Edit the panel', this.edit))
         + keys(2, key('new', 'NEW', 'A new page', false, !this.edit), key('del', 'DEL', 'Delete this page (asks first)', false, !this.edit || pages.length < 2)) + keys(1, key('full', 'FULL', 'The glass on the whole screen (Esc ends it)'))))}
-      ${mod(1, 'tp-adds', 'Touch Panel Add', 'ADD', grp('ADD', keys(1, ...KINDS.map((k) => key(`add-${k}`, k.toUpperCase(), `Add a ${k} to the page`, false, !this.edit))))
-        + grp('PICKED', keys(2, key('copy', 'COPY', 'Copy the picked control', false, !c), key('delete', 'DEL', 'Delete the picked control', false, !c))))}
-      ${mod(7, 'tp-panel', 'Touch Panel', esc(this.page.name), `<div class="tp-glass${this.edit ? ' tp-edit' : ''}${idle}" style="--tp-c:${cols};--tp-r:${rows}" role="group" aria-label="Panel ${esc(this.page.name)}">${this.page.controls.map((x) => this.html(x)).join('')}
+      ${moduleHtml(1, 'tp-adds', 'Touch Panel Add', 'ADD', group('ADD', keys(1, ...KINDS.map((kind) => key(`add-${kind}`, kind.toUpperCase(), `Add a ${kind} to the page`, false, !this.edit))))
+        + group('PICKED', keys(2, key('copy', 'COPY', 'Copy the picked control', false, !chosen), key('delete', 'DEL', 'Delete the picked control', false, !chosen))))}
+      ${moduleHtml(7, 'tp-panel', 'Touch Panel', escapeHtml(this.page.name), `<div class="tp-glass${this.edit ? ' tp-edit' : ''}${idle}" style="--tp-c:${columns};--tp-r:${rows}" role="group" aria-label="Panel ${escapeHtml(this.page.name)}">${this.page.controls.map((control) => this.html(control)).join('')}
         ${panel.online ? '' : `<div class="tp-away">${dotName('NO TAP', 8)}</div>`}</div>`)}
-      ${mod(1, 'tp-about', 'Touch Panel Control', 'CONTROL', about || grp('CONTROL', `<div class="tp-scr">${dotName(this.edit ? 'PICK ONE' : 'EDIT', 8)}</div>`))}
+      ${moduleHtml(1, 'tp-about', 'Touch Panel Control', 'CONTROL', about || group('CONTROL', `<div class="tp-scr">${dotName(this.edit ? 'PICK ONE' : 'EDIT', 8)}</div>`))}
     </div>`;
     // The browser leaves the full screen when its element goes: ask for the new glass (allowed only right after a hand).
-    if (full) void this.el.querySelector('.tp-glass')?.requestFullscreen().catch(() => {});
-    if (focus) this.el.querySelector<HTMLElement>(`[data-tp="${focus}"]`)?.focus({ preventScroll: true });
+    if (full) void this.element.querySelector('.tp-glass')?.requestFullscreen().catch(() => {});
+    if (focus) this.element.querySelector<HTMLElement>(`[data-tp="${focus}"]`)?.focus({ preventScroll: true });
     this.fit();
     this.paint();
   }
@@ -146,97 +146,97 @@ export class TouchPanelView {
   private late = false;
 
   /** Gives the HTML of one control. */
-  private html(c: Control): string {
+  private html(control: Control): string {
     // As many letters as the width gives, and never fewer than the longest word of a button needs.
-    const wide = Math.max(3, Math.round(c.w * 2), ...c.label.split(' ').map((t) => t.length)), small = this.letters(c), on = c.id === this.picked && this.edit;
-    const two = c.h >= 2, lines = two ? twoLines(c.label, wide) : [c.label, ''];
-    const ink = (col: 'red' | 'green') => `<span class="tp-ink tp-${col[0]}">${lines.filter((t, i) => t || !i).map((t) => dotName(t, wide, '', col)).join('')}</span>`;
-    const name = `<span class="tp-name">${dotName(c.label, small, '', 'yellow')}</span>`;
+    const wide = Math.max(3, Math.round(control.w * 2), ...control.label.split(' ').map((word) => word.length)), small = this.letters(control), on = control.id === this.picked && this.edit;
+    const two = control.h >= 2, lines = two ? twoLines(control.label, wide) : [control.label, ''];
+    const ink = (colour: 'red' | 'green') => `<span class="tp-ink tp-${colour[0]}">${lines.filter((line, lineIndex) => line || !lineIndex).map((line) => dotName(line, wide, '', colour)).join('')}</span>`;
+    const name = `<span class="tp-name">${dotName(control.label, small, '', 'yellow')}</span>`;
     const body = {
       button: () => ink('red') + ink('green'),
       lamp: () => `<i class="tp-lamp"></i>${name}`,
       fader: () => `<span class="tp-track"><i class="tp-cap"></i></span><span class="tp-val"></span>${name}`,
       meter: () => `<span class="tp-bar"><i></i></span>${name}`,
-      knob: () => `<span class="tp-knob">${wheelArt(`tp-${c.id}`)}</span><span class="tp-val"></span>${name}`,
+      knob: () => `<span class="tp-knob">${wheelArt(`tp-${control.id}`)}</span><span class="tp-val"></span>${name}`,
       selector: () => `<span class="tp-val"></span>${name}`,
-    }[c.kind]();
-    const role = { button: 'button', lamp: 'img', fader: 'slider', knob: 'slider', meter: 'meter', selector: 'button' }[c.kind];
-    const range = ranged(c) ? ` aria-valuemin="${c.min}" aria-valuemax="${c.max}"${c.kind === 'fader' ? ' aria-orientation="vertical"' : ''}` : '';
-    return `<div class="tp-c tp-k-${c.kind}${on ? ' picked' : ''}" data-tp="${c.id}" role="${role}"${c.kind === 'lamp' || c.kind === 'meter' ? (this.edit ? ' tabindex="0"' : '') : ' tabindex="0"'}${range} aria-label="${esc(c.label)}"
-      title="${esc(`${c.label}${c.path ? ` → ${c.path}` : ''}`)}" style="${this.at(c)}">${body}${this.edit ? '<i class="tp-size" title="Drag to change the size"></i>' : ''}</div>`;
+    }[control.kind]();
+    const role = { button: 'button', lamp: 'img', fader: 'slider', knob: 'slider', meter: 'meter', selector: 'button' }[control.kind];
+    const range = ranged(control) ? ` aria-valuemin="${control.min}" aria-valuemax="${control.max}"${control.kind === 'fader' ? ' aria-orientation="vertical"' : ''}` : '';
+    return `<div class="tp-c tp-k-${control.kind}${on ? ' picked' : ''}" data-tp="${control.id}" role="${role}"${control.kind === 'lamp' || control.kind === 'meter' ? (this.edit ? ' tabindex="0"' : '') : ' tabindex="0"'}${range} aria-label="${escapeHtml(control.label)}"
+      title="${escapeHtml(`${control.label}${control.path ? ` → ${control.path}` : ''}`)}" style="${this.at(control)}">${body}${this.edit ? '<i class="tp-size" title="Drag to change the size"></i>' : ''}</div>`;
   }
   /** Gives the letters of the small screens of a control (its name and its value). */
-  private letters(c: Control): number { return Math.max(6, Math.round(c.w * 3.5)); }
+  private letters(control: Control): number { return Math.max(6, Math.round(control.w * 3.5)); }
   /** Gives the place of a control on the glass. */
-  private at(c: Pick<Control, 'x' | 'y' | 'w' | 'h'>): string {
-    const { cols, rows } = panel.d;
-    return `left:${(c.x / cols) * 100}%;top:${(c.y / rows) * 100}%;width:${(c.w / cols) * 100}%;height:${(c.h / rows) * 100}%`;
+  private at(area: Pick<Control, 'x' | 'y' | 'w' | 'h'>): string {
+    const { cols: columns, rows } = panel.reply;
+    return `left:${(area.x / columns) * 100}%;top:${(area.y / rows) * 100}%;width:${(area.w / columns) * 100}%;height:${(area.h / rows) * 100}%`;
   }
 
   /** Puts the live values on the controls. */
   private paint(): void {
     if (this.late) this.render();
-    for (const c of this.page.controls) {
-      if (this.hand === c.id) continue;
-      this.show(c, panel.v[c.id]);
+    for (const control of this.page.controls) {
+      if (this.hand === control.id) continue;
+      this.show(control, panel.values[control.id]);
     }
   }
   /** Shows value `v` on control `c`. Why: the poll and a hand both use it. */
-  private show(c: Control, v: unknown): void {
-    const el = this.el.querySelector<HTMLElement>(`[data-tp="${c.id}"]`);
-    if (!el) return;
-    if (c.kind === 'button' || c.kind === 'lamp') {
-      const on = v === true || (c.mode !== 'latch' && this.held.has(c.id));
-      el.classList.toggle('lit', on);
-      el.classList.toggle('held', this.held.has(c.id));
-      if (c.kind === 'button') el.setAttribute('aria-pressed', String(on));
-      else el.setAttribute('aria-label', `${c.label} ${on ? 'on' : 'off'}`);
+  private show(control: Control, value: unknown): void {
+    const element = this.element.querySelector<HTMLElement>(`[data-tp="${control.id}"]`);
+    if (!element) return;
+    if (control.kind === 'button' || control.kind === 'lamp') {
+      const on = value === true || (control.mode !== 'latch' && this.held.has(control.id));
+      element.classList.toggle('lit', on);
+      element.classList.toggle('held', this.held.has(control.id));
+      if (control.kind === 'button') element.setAttribute('aria-pressed', String(on));
+      else element.setAttribute('aria-label', `${control.label} ${on ? 'on' : 'off'}`);
       return;
     }
-    if (ranged(c)) {
-      const t = place(c, v);
-      el.style.setProperty('--tp-v', t.toFixed(4));
-      if (v != null) { el.setAttribute('aria-valuenow', String(v)); el.setAttribute('aria-valuetext', shown(c, v)); }
-      el.querySelector('.wr-hp-rotor')?.setAttribute('transform', `rotate(${(t * 270 - 135).toFixed(1)})`);
-      const leds = el.querySelectorAll('.wr-hp-leds circle');
-      leds.forEach((x, i) => x.classList.toggle('lit', i <= t * (leds.length - 1)));
+    if (ranged(control)) {
+      const fraction = place(control, value);
+      element.style.setProperty('--tp-v', fraction.toFixed(4));
+      if (value != null) { element.setAttribute('aria-valuenow', String(value)); element.setAttribute('aria-valuetext', shown(control, value)); }
+      element.querySelector('.wr-hp-rotor')?.setAttribute('transform', `rotate(${(fraction * 270 - 135).toFixed(1)})`);
+      const leds = element.querySelectorAll('.wr-hp-leds circle');
+      leds.forEach((led, ledIndex) => led.classList.toggle('lit', ledIndex <= fraction * (leds.length - 1)));
     }
-    const s = el.querySelector('.tp-val'), text = ranged(c) ? shown(c, v) : String(v ?? '--');
-    if (s && s.getAttribute('data-v') !== text) { s.setAttribute('data-v', text); s.innerHTML = dotName(text, this.letters(c), '', 'green'); }
+    const valueElement = element.querySelector('.tp-val'), text = ranged(control) ? shown(control, value) : String(value ?? '--');
+    if (valueElement && valueElement.getAttribute('data-v') !== text) { valueElement.setAttribute('data-v', text); valueElement.innerHTML = dotName(text, this.letters(control), '', 'green'); }
   }
   /** Lights the LEDs of the page wheel. */
   private fit(): void {
-    const w = this.el.querySelector<HTMLElement>('.tp-wheel'), n = panel.d.pages.length;
-    const leds = w?.querySelectorAll('.wr-hp-leds circle');
-    w?.querySelector('.wr-hp-rotor')?.setAttribute('transform', `rotate(${this.spin % 360})`);
-    leds?.forEach((x, i) => x.classList.toggle('lit', n < 2 || i <= (panel.d.page / (n - 1)) * (leds.length - 1)));
+    const wheel = this.element.querySelector<HTMLElement>('.tp-wheel'), pageCount = panel.reply.pages.length;
+    const leds = wheel?.querySelectorAll('.wr-hp-leds circle');
+    wheel?.querySelector('.wr-hp-rotor')?.setAttribute('transform', `rotate(${this.spin % 360})`);
+    leds?.forEach((led, ledIndex) => led.classList.toggle('lit', pageCount < 2 || ledIndex <= (panel.reply.page / (pageCount - 1)) * (leds.length - 1)));
   }
-  /** Shows a refusal of the Tap on the list of pages for 4 s. */
-  private alarm(m: string): void {
-    const s = this.el.querySelector('.tp-about .dm-name');
-    setDotAlarm(s, m, 8);
-    setTimeout(() => { clearDotAlarm(s); this.render(); }, 4000);
+  /** Shows a refusal of the Tap on the list of pages for 4 seconds. */
+  private alarm(message: string): void {
+    const screen = this.element.querySelector('.tp-about .dm-name');
+    setDotAlarm(screen, message, 8);
+    setTimeout(() => { clearDotAlarm(screen); this.render(); }, 4000);
   }
 
   // ── the hands ──
   /** Sets a value from a hand: it shows at once, then goes to the Tap. */
-  private set(c: Control, v: unknown): void { panel.v[c.id] = v; this.show(c, v); panel.post({ set: { id: c.id, value: v } }); }
+  private set(control: Control, value: unknown): void { panel.values[control.id] = value; this.show(control, value); panel.post({ set: { id: control.id, value: value } }); }
   /** Sets a ranged control to place `t`, on its step. */
-  private turn(c: Control, t: number): void {
-    const v = Math.min(c.max!, c.min! + Math.round((Math.min(1, Math.max(0, t)) * (c.max! - c.min!)) / c.step!) * c.step!);
-    if (v !== panel.v[c.id]) this.set(c, +v.toFixed(3));
+  private turn(control: Control, fraction: number): void {
+    const value = Math.min(control.max!, control.min! + Math.round((Math.min(1, Math.max(0, fraction)) * (control.max! - control.min!)) / control.step!) * control.step!);
+    if (value !== panel.values[control.id]) this.set(control, +value.toFixed(3));
   }
   /** Presses a button. */
-  private press(c: Control): void {
-    if (this.held.has(c.id)) return;
-    this.held.add(c.id);
-    panel.post({ press: { id: c.id, down: true } });
-    this.show(c, c.mode === 'latch' ? panel.v[c.id] !== true : true);
+  private press(control: Control): void {
+    if (this.held.has(control.id)) return;
+    this.held.add(control.id);
+    panel.post({ press: { id: control.id, down: true } });
+    this.show(control, control.mode === 'latch' ? panel.values[control.id] !== true : true);
   }
   /** Ends a press (a finger up, a key up). */
-  private release(e: Event): void {
-    if (e instanceof KeyboardEvent && e.key !== ' ' && e.key !== 'Enter') return;
-    const id = this.of(e.target)?.[1].id;
+  private release(event: Event): void {
+    if (event instanceof KeyboardEvent && event.key !== ' ' && event.key !== 'Enter') return;
+    const id = this.of(event.target)?.[1].id;
     if (!id || !this.held.delete(id)) return;
     panel.post({ press: { id, down: false } });
     if (this.late) this.render();
@@ -244,185 +244,185 @@ export class TouchPanelView {
   }
 
   /** A pointer goes down: EDIT moves or sizes the control, else the control works. */
-  private down(e: PointerEvent): void {
-    if (e.button > 0) return;
-    const wheel = (e.target as HTMLElement).closest<HTMLElement>('.tp-wheel');
-    if (wheel) { knobDrag(e, wheel, { steps: Infinity, from: 0, to: (_i, d) => this.go(d) }); return; }
-    const hit = this.of(e.target);
+  private down(pointerEvent: PointerEvent): void {
+    if (pointerEvent.button > 0) return;
+    const wheel = (pointerEvent.target as HTMLElement).closest<HTMLElement>('.tp-wheel');
+    if (wheel) { knobDrag(pointerEvent, wheel, { steps: Infinity, from: 0, to: (_step, pageSteps) => this.go(pageSteps) }); return; }
+    const hit = this.of(pointerEvent.target);
     if (!hit || !panel.online) return;
-    const [el, c] = hit;
-    if (this.edit) { this.move(e, el, c); return; }
-    if (c.kind === 'button') { el.setPointerCapture(e.pointerId); this.press(c); return; }
-    if (c.kind === 'knob') {
-      this.hand = c.id;
-      knobDragT(e, el, { min: c.min!, max: c.max!, step: c.step }, place(c, panel.v[c.id]), (t) => this.turn(c, t), () => this.drop());
-    } else if (c.kind === 'fader') {
+    const [element, control] = hit;
+    if (this.edit) { this.move(pointerEvent, element, control); return; }
+    if (control.kind === 'button') { element.setPointerCapture(pointerEvent.pointerId); this.press(control); return; }
+    if (control.kind === 'knob') {
+      this.hand = control.id;
+      knobDragT(pointerEvent, element, { min: control.min!, max: control.max!, step: control.step }, place(control, panel.values[control.id]), (fraction) => this.turn(control, fraction), () => this.drop());
+    } else if (control.kind === 'fader') {
       // The cap stays under the finger: its way is the way of the track.
-      e.preventDefault();
-      el.setPointerCapture(e.pointerId);
-      this.hand = c.id;
-      const way = Math.max(40, el.querySelector('.tp-track')!.getBoundingClientRect().height), y0 = e.clientY, t0 = place(c, panel.v[c.id]);
-      const mv = (m: PointerEvent) => { if (m.pointerId === e.pointerId) this.turn(c, t0 + (y0 - m.clientY) / way); };
-      const up = (m: PointerEvent) => { if (m.pointerId !== e.pointerId) return; el.removeEventListener('pointermove', mv); el.removeEventListener('lostpointercapture', up); this.drop(); };
-      el.addEventListener('pointermove', mv);
-      el.addEventListener('lostpointercapture', up);
+      pointerEvent.preventDefault();
+      element.setPointerCapture(pointerEvent.pointerId);
+      this.hand = control.id;
+      const way = Math.max(40, element.querySelector('.tp-track')!.getBoundingClientRect().height), startVertical = pointerEvent.clientY, startFraction = place(control, panel.values[control.id]);
+      const onMove = (moveEvent: PointerEvent) => { if (moveEvent.pointerId === pointerEvent.pointerId) this.turn(control, startFraction + (startVertical - moveEvent.clientY) / way); };
+      const up = (moveEvent: PointerEvent) => { if (moveEvent.pointerId !== pointerEvent.pointerId) return; element.removeEventListener('pointermove', onMove); element.removeEventListener('lostpointercapture', up); this.drop(); };
+      element.addEventListener('pointermove', onMove);
+      element.addEventListener('lostpointercapture', up);
     }
   }
   /** The hand is off the fader or the knob. */
   private drop(): void { this.hand = null; if (this.late) this.render(); }
 
   /** EDIT: a drag moves the control (its corner changes its size) on the squares of the glass. A click picks it. */
-  private move(e: PointerEvent, el: HTMLElement, c: Control): void {
-    e.preventDefault();
-    el.focus({ preventScroll: true });
-    const size = !!(e.target as HTMLElement).closest('.tp-size'), glass = el.parentElement!;
+  private move(pointerEvent: PointerEvent, element: HTMLElement, control: Control): void {
+    pointerEvent.preventDefault();
+    element.focus({ preventScroll: true });
+    const size = !!(pointerEvent.target as HTMLElement).closest('.tp-size'), glass = element.parentElement!;
     const box = glass.getBoundingClientRect(); // as it is on the screen: the console can scale a rack
-    const { cols, rows } = panel.d, sx = box.width / cols, sy = box.height / rows;
-    const to = { x: c.x, y: c.y, w: c.w, h: c.h };
-    el.setPointerCapture(e.pointerId);
+    const { cols: columns, rows } = panel.reply, squareWidth = box.width / columns, squareHeight = box.height / rows;
+    const to = { x: control.x, y: control.y, w: control.w, h: control.h };
+    element.setPointerCapture(pointerEvent.pointerId);
     this.dragging = true;
-    const lim = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-    const mv = (m: PointerEvent) => {
-      const dx = Math.round((m.clientX - e.clientX) / sx), dy = Math.round((m.clientY - e.clientY) / sy);
-      if (size) { to.w = lim(c.w + dx, 1, cols - c.x); to.h = lim(c.h + dy, 1, rows - c.y); }
-      else { to.x = lim(c.x + dx, 0, cols - c.w); to.y = lim(c.y + dy, 0, rows - c.h); }
-      el.style.cssText = `${this.at(to)};--tp-v:${el.style.getPropertyValue('--tp-v')}`;
+    const limit = (value: number, lowest: number, highest: number) => Math.min(highest, Math.max(lowest, value));
+    const onMove = (moveEvent: PointerEvent) => {
+      const acrossSquares = Math.round((moveEvent.clientX - pointerEvent.clientX) / squareWidth), downSquares = Math.round((moveEvent.clientY - pointerEvent.clientY) / squareHeight);
+      if (size) { to.w = limit(control.w + acrossSquares, 1, columns - control.x); to.h = limit(control.h + downSquares, 1, rows - control.y); }
+      else { to.x = limit(control.x + acrossSquares, 0, columns - control.w); to.y = limit(control.y + downSquares, 0, rows - control.h); }
+      element.style.cssText = `${this.at(to)};--tp-v:${element.style.getPropertyValue('--tp-v')}`;
     };
     const up = () => {
-      el.removeEventListener('pointermove', mv); el.removeEventListener('lostpointercapture', up);
+      element.removeEventListener('pointermove', onMove); element.removeEventListener('lostpointercapture', up);
       this.dragging = false;
-      this.picked = c.id;
+      this.picked = control.id;
       this.movedAt = performance.now();
-      if (to.x !== c.x || to.y !== c.y || to.w !== c.w || to.h !== c.h) { Object.assign(c, to); panel.post({ edit: { id: c.id, ...to } }); }
+      if (to.x !== control.x || to.y !== control.y || to.w !== control.w || to.h !== control.h) { Object.assign(control, to); panel.post({ edit: { id: control.id, ...to } }); }
       this.render();
     };
-    el.addEventListener('pointermove', mv);
-    el.addEventListener('lostpointercapture', up);
+    element.addEventListener('pointermove', onMove);
+    element.addEventListener('lostpointercapture', up);
   }
 
   /** The mouse wheel: the pages, a knob or a fader. */
-  private roll(e: WheelEvent): void {
-    if ((e.target as HTMLElement).closest('.tp-wheel')) { e.preventDefault(); this.go(Math.sign(e.deltaY)); return; }
-    const c = this.of(e.target)?.[1];
-    if (!c || this.edit || !panel.online || (c.kind !== 'knob' && c.kind !== 'fader')) return;
-    e.preventDefault();
-    this.turn(c, place(c, panel.v[c.id]) + wheelT(e, { min: c.min!, max: c.max!, step: c.step }));
+  private roll(wheelEvent: WheelEvent): void {
+    if ((wheelEvent.target as HTMLElement).closest('.tp-wheel')) { wheelEvent.preventDefault(); this.go(Math.sign(wheelEvent.deltaY)); return; }
+    const control = this.of(wheelEvent.target)?.[1];
+    if (!control || this.edit || !panel.online || (control.kind !== 'knob' && control.kind !== 'fader')) return;
+    wheelEvent.preventDefault();
+    this.turn(control, place(control, panel.values[control.id]) + wheelT(wheelEvent, { min: control.min!, max: control.max!, step: control.step }));
   }
 
   /** The keys: the same work without a pointer. */
-  private key(e: KeyboardEvent): void {
-    const dir = ({ ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] } as Record<string, [number, number]>)[e.key];
-    if ((e.target as HTMLElement).closest('.tp-wheel')) { if (dir) { e.preventDefault(); this.go(dir[0] + dir[1]); } return; }
-    const c = this.of(e.target)?.[1];
-    if (!c || !panel.online) return;
-    const enter = e.key === 'Enter' || e.key === ' ';
+  private key(keyEvent: KeyboardEvent): void {
+    const direction = ({ ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] } as Record<string, [number, number]>)[keyEvent.key];
+    if ((keyEvent.target as HTMLElement).closest('.tp-wheel')) { if (direction) { keyEvent.preventDefault(); this.go(direction[0] + direction[1]); } return; }
+    const control = this.of(keyEvent.target)?.[1];
+    if (!control || !panel.online) return;
+    const enter = keyEvent.key === 'Enter' || keyEvent.key === ' ';
     if (this.edit) {
-      if (enter) { this.picked = c.id; this.render(); }
-      else if (e.key === 'Delete' || e.key === 'Backspace') { this.picked = null; panel.post({ delete: c.id }); }
-      else if (dir) { this.picked = c.id; panel.post({ edit: e.shiftKey ? { id: c.id, w: c.w + dir[0], h: c.h + dir[1] } : { id: c.id, x: c.x + dir[0], y: c.y + dir[1] } }); }
+      if (enter) { this.picked = control.id; this.render(); }
+      else if (keyEvent.key === 'Delete' || keyEvent.key === 'Backspace') { this.picked = null; panel.post({ delete: control.id }); }
+      else if (direction) { this.picked = control.id; panel.post({ edit: keyEvent.shiftKey ? { id: control.id, w: control.w + direction[0], h: control.h + direction[1] } : { id: control.id, x: control.x + direction[0], y: control.y + direction[1] } }); }
       else return;
-    } else if (enter && c.kind === 'button') { if (!e.repeat) this.press(c); }
-    else if (enter && c.kind === 'selector') this.choose(c);
-    else if (dir && (c.kind === 'fader' || c.kind === 'knob')) this.turn(c, place(c, panel.v[c.id]) + ((dir[0] - dir[1]) * c.step!) / (c.max! - c.min!));
+    } else if (enter && control.kind === 'button') { if (!keyEvent.repeat) this.press(control); }
+    else if (enter && control.kind === 'selector') this.choose(control);
+    else if (direction && (control.kind === 'fader' || control.kind === 'knob')) this.turn(control, place(control, panel.values[control.id]) + ((direction[0] - direction[1]) * control.step!) / (control.max! - control.min!));
     else return;
-    e.preventDefault();
+    keyEvent.preventDefault();
   }
 
   /** Goes `d` pages on. */
-  private go(d: number): void {
-    this.spin += d * DETENT;
-    const to = Math.min(panel.d.pages.length - 1, Math.max(0, panel.d.page + d));
-    if (to !== panel.d.page) panel.post({ page: to });
+  private go(pageSteps: number): void {
+    this.spin += pageSteps * DETENT;
+    const to = Math.min(panel.reply.pages.length - 1, Math.max(0, panel.reply.page + pageSteps));
+    if (to !== panel.reply.page) panel.post({ page: to });
     this.fit();
   }
   /** Opens the choices of a selector. */
-  private choose(c: Control): void {
-    const el = this.el.querySelector<HTMLElement>(`[data-tp="${c.id}"]`);
-    if (!el) return;
-    if (dotMenuOpenFrom(el)) { closeDotMenu(); return; }
-    openDotMenu(el, (c.options ?? []).map((o) => ({ value: o, label: o })), String(panel.v[c.id] ?? ''), (v) => this.set(c, v), undefined, c.label);
+  private choose(control: Control): void {
+    const element = this.element.querySelector<HTMLElement>(`[data-tp="${control.id}"]`);
+    if (!element) return;
+    if (dotMenuOpenFrom(element)) { closeDotMenu(); return; }
+    openDotMenu(element, (control.options ?? []).map((option) => ({ value: option, label: option })), String(panel.values[control.id] ?? ''), (choice) => this.set(control, choice), undefined, control.label);
   }
 
   /** A click on a key, a page or a selector. */
-  private click(e: Event): void {
+  private click(event: Event): void {
     if (!panel.online) return;
-    const t = e.target as HTMLElement;
-    const pg = t.closest<HTMLElement>('[data-tp-page]')?.dataset.tpPage;
-    if (pg !== undefined) {
-      if (+pg !== panel.d.page) panel.post({ page: +pg });
-      else if (this.edit) openDotKeyboard({ title: 'PAGE NAME', value: this.page.name, max: 16, done: (name) => panel.post({ name_page: { page: +pg, name } }) });
+    const target = event.target as HTMLElement;
+    const pageText = target.closest<HTMLElement>('[data-tp-page]')?.dataset.tpPage;
+    if (pageText !== undefined) {
+      if (+pageText !== panel.reply.page) panel.post({ page: +pageText });
+      else if (this.edit) openDotKeyboard({ title: 'PAGE NAME', value: this.page.name, max: 16, done: (name) => panel.post({ name_page: { page: +pageText, name } }) });
       return;
     }
-    const key = t.closest<HTMLElement>('[data-tp-do]'), act = key?.dataset.tpDo;
-    if (!key || !act) {
-      const hit = this.of(t);
+    const key = target.closest<HTMLElement>('[data-tp-do]'), action = key?.dataset.tpDo;
+    if (!key || !action) {
+      const hit = this.of(target);
       if (hit && !this.edit && hit[1].kind === 'selector') this.choose(hit[1]);
-      else if (!hit && this.edit && t.closest('.tp-glass') && performance.now() - this.movedAt > 100) { this.picked = null; this.render(); }
+      else if (!hit && this.edit && target.closest('.tp-glass') && performance.now() - this.movedAt > 100) { this.picked = null; this.render(); }
       return;
     }
-    if (act.startsWith('add-')) {
+    if (action.startsWith('add-')) {
       this.pickNew();
-      panel.post({ add: { kind: act.slice(4), x: 1, y: 1 } });
+      panel.post({ add: { kind: action.slice(4), x: 1, y: 1 } });
       return;
     }
-    const c = this.pick;
-    switch (act) {
+    const chosen = this.pick;
+    switch (action) {
       case 'edit': this.edit = !this.edit; this.render(); return;
-      case 'full': void this.el.querySelector('.tp-glass')?.requestFullscreen().catch(() => {}); return;
+      case 'full': void this.element.querySelector('.tp-glass')?.requestFullscreen().catch(() => {}); return;
       case 'new': panel.post({ new_page: '' }); return;
       case 'del':
         if (dotMenuOpenFrom(key)) { closeDotMenu(); return; }
-        openDotMenu(key, [{ value: '', label: 'KEEP IT' }, { value: 'y', label: `DELETE ${this.page.name}` }], '', (v) => { if (v) panel.post({ delete_page: panel.d.page }); }, undefined, 'delete the page');
+        openDotMenu(key, [{ value: '', label: 'KEEP IT' }, { value: 'y', label: `DELETE ${this.page.name}` }], '', (choice) => { if (choice) panel.post({ delete_page: panel.reply.page }); }, undefined, 'delete the page');
         return;
     }
-    if (!c) return;
-    const ask = (title: string, value: string, max: number, done: (v: string) => Record<string, unknown> | null) =>
-      openDotKeyboard({ title, value, max, done: (v) => { const f = done(v); if (f) panel.post({ edit: { id: c.id, ...f } }); } });
-    const num = (k: 'min' | 'max') => ask(k.toUpperCase(), String(c[k]), 8, (v) => (v.trim() && Number.isFinite(+v) ? { [k]: +v } : null));
-    switch (act) {
-      case 'copy': this.pickNew(); panel.post({ copy: c.id }); return;
-      case 'delete': this.picked = null; panel.post({ delete: c.id }); return;
-      case 'momentary': case 'latch': panel.post({ edit: { id: c.id, mode: act } }); return;
-      case 'name': ask('NAME', c.label, 16, (label) => ({ label })); return;
-      case 'min': case 'max': num(act); return;
-      case 'unit': ask('UNIT', c.unit ?? '', 6, (unit) => ({ unit: unit === 'DB' ? 'dB' : unit })); return;
-      case 'options': ask('CHOICES: A,B,C', (c.options ?? []).join(','), 64, (v) => ({ options: v.split(',').map((s) => s.trim()).filter(Boolean) })); return;
-      case 'bind': void this.bind(key, c); return;
-      case 'logic': this.toLogic(c); return;
+    if (!chosen) return;
+    const ask = (title: string, value: string, mostCharacters: number, done: (typed: string) => Record<string, unknown> | null) =>
+      openDotKeyboard({ title, value, max: mostCharacters, done: (typed) => { const fields = done(typed); if (fields) panel.post({ edit: { id: chosen.id, ...fields } }); } });
+    const askNumber = (limitKey: 'min' | 'max') => ask(limitKey.toUpperCase(), String(chosen[limitKey]), 8, (typed) => (typed.trim() && Number.isFinite(+typed) ? { [limitKey]: +typed } : null));
+    switch (action) {
+      case 'copy': this.pickNew(); panel.post({ copy: chosen.id }); return;
+      case 'delete': this.picked = null; panel.post({ delete: chosen.id }); return;
+      case 'momentary': case 'latch': panel.post({ edit: { id: chosen.id, mode: action } }); return;
+      case 'name': ask('NAME', chosen.label, 16, (label) => ({ label })); return;
+      case 'min': case 'max': askNumber(action); return;
+      case 'unit': ask('UNIT', chosen.unit ?? '', 6, (unit) => ({ unit: unit === 'DB' ? 'dB' : unit })); return;
+      case 'options': ask('CHOICES: A,B,C', (chosen.options ?? []).join(','), 64, (typed) => ({ options: typed.split(',').map((part) => part.trim()).filter(Boolean) })); return;
+      case 'bind': void this.bind(key, chosen); return;
+      case 'logic': this.toLogic(chosen); return;
     }
   }
 
   /** Puts the control on the LOGIC canvas as a block: its event, or (a lamp, a meter) the block that sets it. */
-  private toLogic(c: Control): void {
-    const shows = c.kind === 'lamp' || c.kind === 'meter';
+  private toLogic(control: Control): void {
+    const shows = control.kind === 'lamp' || control.kind === 'meter';
     blocksToLogic([shows
-      ? { type: 'wbs_panel_set', fields: { CONTROL: c.id }, inputs: { V: { shadow: c.kind === 'lamp' ? { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } : { type: 'math_number', fields: { NUM: 0 } } } } }
-      : { type: 'wbs_when_panel', fields: { CONTROL: c.id, EDGE: c.kind === 'button' ? 'press' : 'change' } }]);
+      ? { type: 'wbs_panel_set', fields: { CONTROL: control.id }, inputs: { V: { shadow: control.kind === 'lamp' ? { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } : { type: 'math_number', fields: { NUM: 0 } } } } }
+      : { type: 'wbs_when_panel', fields: { CONTROL: control.id, EDGE: control.kind === 'button' ? 'press' : 'change' } }]);
   }
 
   /** Picks the parameter that the control drives: a module, then one of its parameters. LOGIC ONLY takes it away. */
-  private async bind(anchor: HTMLElement, c: Control): Promise<void> {
+  private async bind(anchor: HTMLElement, control: Control): Promise<void> {
     if (dotMenuOpenFrom(anchor)) { closeDotMenu(); return; }
-    const all = (await panel.params()).filter((p) => BINDS[c.kind].includes(p.kind));
-    const mods = [...new Set(all.map((p) => p.module))].sort();
-    openDotMenu(anchor, [{ value: '', label: 'LOGIC ONLY' }, ...mods.map((m) => ({ value: m, label: m.toUpperCase() }))], '', (m) => {
-      if (!m) { panel.post({ edit: { id: c.id, path: null } }); return; }
-      const list: DotChoice[] = all.filter((p) => p.module === m).map((p) => ({ value: p.path, label: p.label, title: p.path }));
+    const all = (await panel.parameters()).filter((parameter) => BINDS[control.kind].includes(parameter.kind));
+    const moduleNames = [...new Set(all.map((parameter) => parameter.module))].sort();
+    openDotMenu(anchor, [{ value: '', label: 'LOGIC ONLY' }, ...moduleNames.map((moduleName) => ({ value: moduleName, label: moduleName.toUpperCase() }))], '', (moduleName) => {
+      if (!moduleName) { panel.post({ edit: { id: control.id, path: null } }); return; }
+      const list: DotChoice[] = all.filter((parameter) => parameter.module === moduleName).map((parameter) => ({ value: parameter.path, label: parameter.label, title: parameter.path }));
       // The second list opens from the same place, after this one closed.
-      requestAnimationFrame(() => openDotMenu(anchor, list, c.path ?? '', (path) => {
-        const p = all.find((x) => x.path === path) as ParamInfo;
-        panel.post({ edit: { id: c.id, path, ...(ranged(c) ? { min: p.min, max: p.max, step: p.step, unit: p.unit ?? '' } : {}), ...(p.options ? { options: p.options } : {}) } });
-      }, undefined, m));
+      requestAnimationFrame(() => openDotMenu(anchor, list, control.path ?? '', (path) => {
+        const parameter = all.find((candidate) => candidate.path === path) as ParameterInformation;
+        panel.post({ edit: { id: control.id, path, ...(ranged(control) ? { min: parameter.min, max: parameter.max, step: parameter.step, unit: parameter.unit ?? '' } : {}), ...(parameter.options ? { options: parameter.options } : {}) } });
+      }, undefined, moduleName));
     }, undefined, 'what it drives');
   }
 
-  /** Gives the API call of the control under the pointer. */
-  private apiOf(el: Element): ApiTarget | null {
-    const c = this.el.contains(el) ? this.of(el)?.[1] : undefined;
-    if (!c) return null;
-    const button = c.kind === 'button';
-    return { module: 'TOUCH PANEL', does: 'Pages of controls that start LOGIC programs', control: c.label, value: String(panel.v[c.id] ?? '--'),
-      range: button ? 'down true / false' : ranged(c) ? `${c.min} … ${c.max} ${c.unit ?? ''}` : c.options?.join(' · ') ?? 'true / false', method: 'POST', path: '/api/touchpanel',
-      body: button ? { press: { id: c.id, down: true } } : { set: { id: c.id, value: panel.v[c.id] ?? c.min ?? false } }, read: `/api/touchpanel/values → by.${c.id}` };
+  /** Gives the API (Application Programming Interface) call of the control under the pointer. */
+  private apiOf(element: Element): ApiTarget | null {
+    const control = this.element.contains(element) ? this.of(element)?.[1] : undefined;
+    if (!control) return null;
+    const button = control.kind === 'button';
+    return { module: 'TOUCH PANEL', does: 'Pages of controls that start LOGIC programs', control: control.label, value: String(panel.values[control.id] ?? '--'),
+      range: button ? 'down true / false' : ranged(control) ? `${control.min} … ${control.max} ${control.unit ?? ''}` : control.options?.join(' · ') ?? 'true / false', method: 'POST', path: '/api/touchpanel',
+      body: button ? { press: { id: control.id, down: true } } : { set: { id: control.id, value: panel.values[control.id] ?? control.min ?? false } }, read: `/api/touchpanel/values → by.${control.id}` };
   }
 }
