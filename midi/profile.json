@@ -1,0 +1,98 @@
+{
+  "midi_ci_version": 2,
+  "status": "draft",
+  "profile_messages": {
+    "20": "Profile Inquiry",
+    "21": "Reply to Profile Inquiry",
+    "22": "Set Profile On",
+    "23": "Set Profile Off",
+    "24": "Profile Enabled Report",
+    "25": "Profile Disabled Report"
+  },
+  "models": [
+    "M5204"
+  ],
+  "names": [
+    "Touch Panel",
+    "Touch Panel Pages",
+    "Touch Panel Add",
+    "Touch Panel Control"
+  ],
+  "devices": [
+    {
+      "plugin": "touchpanel",
+      "bucket": "LOGIC",
+      "bucket_identifier": 22,
+      "profile_identifier": [
+        "7D",
+        "00",
+        "00",
+        "16",
+        "01"
+      ],
+      "resources": [
+        "ResourceList",
+        "DeviceInfo",
+        "State"
+      ],
+      "parameters": [
+        {
+          "path": "touchpanel/button-4",
+          "kind": "bool"
+        },
+        {
+          "path": "touchpanel/button-5",
+          "kind": "bool"
+        },
+        {
+          "path": "touchpanel/button-6",
+          "kind": "bool"
+        },
+        {
+          "path": "touchpanel/fader-1",
+          "kind": "number",
+          "min": -60.0,
+          "max": 10.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "touchpanel/knob-7",
+          "kind": "number",
+          "min": -60.0,
+          "max": 10.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "touchpanel/lamp-8",
+          "kind": "bool"
+        },
+        {
+          "path": "touchpanel/meter-2",
+          "kind": "number",
+          "min": -60.0,
+          "max": 0.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "touchpanel/meter-3",
+          "kind": "number",
+          "min": -60.0,
+          "max": 0.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "touchpanel/page",
+          "kind": "number",
+          "min": 0.0,
+          "max": 31.0,
+          "step": 1.0,
+          "unit": ""
+        }
+      ]
+    }
+  ]
+}
