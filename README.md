@@ -175,7 +175,7 @@ The Tap answers on `http://localhost:8467`. The answers below are from a Tap wit
 
 ```
 GET  /api/touchpanel                {rev, page, pages: [{name, controls: [...]}], cols, rows, kinds}
-GET  /api/touchpanel/values         {rev, page, by: {"button-1": false, "fader-2": -10}}
+GET  /api/touchpanel/values[?look=1] {rev, page, by: {"button-1": false, "fader-2": -10}}
 GET  /api/touchpanel/events?since=n {seq, events: [{seq, id, what: press | release | change, value}], values}
 POST /api/touchpanel                {"press": {"id": "button-1", "down": true}} | {"set": {"id": "fader-2", "value": -10}}
                                     | {"page": 1} | {"new_page": "LIGHTS"} | {"name_page": {"page": 1, "name": "A"}} | {"delete_page": 1}
@@ -183,6 +183,9 @@ POST /api/touchpanel                {"press": {"id": "button-1", "down": true}} 
                                     | {"copy": "button-1"} | {"delete": "button-1"}
 ```
 
+- `?look=1` tells the Tap that a person looks. The Tap then reads bound parameters at its quick rate.
+- Without `since`, `events` gives no events, only the last number.
+- A panel has 1 to 32 pages. A page has a maximum of 128 controls.
 - The Tap keeps the panel in `touchpanel.json` beside its log.
 - Each control that drives no other parameter is itself a parameter of the Tap, `touchpanel/<id>`. Thus IS-07, IS-12 and
   the API card have it too. The name, the range and the choices that they show are those from the start of the Tap (or
@@ -212,19 +215,19 @@ Crate [`wbs-touchpanel`](https://github.com/WardBeckSystems/M5204-Touch-Panel-Bu
 
 | Public item | What it does |
 |---|---|
-| `const COLS: i64 = 24` | The columns of the glass. |
+| `const COLUMNS: i64 = 24` | The columns of the glass. |
 | `const ROWS: i64 = 14` | The rows of the glass. |
-| `fn default_pages() -> (Vec<Value>, u64)` | Gives the first panel, one of each control (the example page of the APK:OS builder), and the next control number. |
+| `fn default_pages() -> (Vec<Value>, u64)` | Gives the first panel, one of each control (the example page of the `APK:OS` builder), and the next control number. |
 | `fn plug()` | Plugs TOUCH PANEL BUILDER into the host, reads the saved panel and declares its parameters. |
 | `fn start()` | Reads the saved panel into the state. |
-| `const MAX_PAGES: usize = 32` | The maximum number of pages. |
-| `const MAX_CONTROLS: usize = 128` | The maximum number of controls on a page. |
+| `const MOST_PAGES: usize = 32` | The most pages. |
+| `const MOST_CONTROLS: usize = 128` | The most controls on a page. |
 | `fn status() -> Value` | GET /api/touchpanel: the pages, the page shown, the size of the glass and the kinds. |
 | `fn values(look: bool) -> Value` | GET /api/touchpanel/values: the page shown and the value of each control. |
-| `fn events(since: Option<u64>) -> Value` | GET /api/touchpanel/events?since=n: what happened after event `n`, the last number, and all the values. |
+| `fn events(since: Option<u64>) -> Value` | GET /api/touchpanel/events?since=`number`: what happened after that event, the last number, and all the values. |
 | `fn set(id: &str, value: &Value) -> Result<(), String>` | Sets control `id` to `value`. |
 | `fn press(id: &str, down: bool) -> Result<(), String>` | A button pressed (`down`) or released. |
-| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Applies one POST /api/touchpanel (the actions are in the head of this file). |
+| `fn post(body: &Map<String, Value>) -> Result<Value, String>` | Applies one POST /api/touchpanel (the actions are in the head of this file). |
 
 ### Face
 
@@ -261,11 +264,11 @@ fn main() -> Result<(), String> {
     let start = events(None)["seq"].as_u64();
     press("button-4", true)?; // SYSTEM MUTE of the first page: a LATCH button.
     press("button-4", false)?;
-    set("fader-1", &(-10).into())?; // MASTER VOL, in dB.
+    set("fader-1", &(-10).into())?; // `MASTER VOL`, in decibels.
 
     assert_eq!(values(false)["by"]["button-4"], true);
-    for e in events(start)["events"].as_array().into_iter().flatten() {
-        println!("{} {} {}", e["id"], e["what"], e["value"]);
+    for event in events(start)["events"].as_array().into_iter().flatten() {
+        println!("{} {} {}", event["id"], event["what"], event["value"]);
     }
     Ok(())
 }
@@ -291,7 +294,7 @@ npm install && npx vite
 - **As a face**: the XTM mounts this repo as `Touch-Panel-Builder.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
 
   ```ts
-  mountLazy(touchpanelStageEl, () => import('../Touch-Panel-Builder.WBSps.ca/web'), (m, el) => new m.TouchPanelView(el).build());
+  mountLazy(touchpanelStageElement, () => import('../Touch-Panel-Builder.WBSps.ca/web'), (loaded, element) => new loaded.TouchPanelView(element).build());
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
@@ -319,6 +322,31 @@ node tools/module-test.mjs Touch-Panel-Builder.WBSps.ca
 | when touch panel … is pressed / is released / changes | Starts the blocks below it. Each press counts, also a very short one. |
 | touch panel … | What the control shows now. |
 | set touch panel … to … | Lights a button or a lamp, moves a fader, a knob or a meter, picks a choice. |
+
+## Install and deploy
+
+The TOUCH PANEL BUILDER engine is part of the Ward-Beck Audio Tap. You do not install it separately.
+
+1. Install the Audio Tap. Do the steps in the [Quick Start of the Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap#readme).
+2. Open the XTM at [#touchpanel](https://xtm.wbsps.ca/#touchpanel).
+
+To deploy a change (maintainer):
+
+1. Commit the change in its repository. Then move the submodule pointer in the XTM and in the Tap.
+2. Engine: in the Tap, run `cargo build --release`. Then run `bash linux/install.sh`.
+3. Face: in the XTM, run `python3 deploy.py --dry-run --no-bump`. This builds and tests, but does not upload.
+4. Run `python3 deploy.py` to upload the XTM.
+
+## MIDI 2.0
+
+MIDI (Musical Instrument Digital Interface) 2.0 profile: [midi/README.md](midi/README.md) and
+[midi/profile.json](midi/profile.json). A tool writes these files. Do not edit them.
+
+- The profile is a draft. It uses the development manufacturer identifier 7D.
+- The profile is not registered with the MIDI Association.
+- Bucket LOGIC (22), profile `7D 00 00 16 01`.
+- The profile lists the controls of the first panel. A new control is not in it until the tool runs again.
+- The [MIDI module](https://github.com/WardBeckSystems/MIDI.WBSps.ca) of the Tap serves the MIDI devices.
 
 ## Licence
 
