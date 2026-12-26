@@ -23,9 +23,8 @@ import { wheelArt } from '../../src/modules/wheel-art';
 import { knobDrag, knobDragT, wheelT } from '../../src/modules/knob-drag';
 import { blocksToLogic } from '../../src/modules/logic/to-canvas';
 import { KINDS, panel, type Control, type Kind, type Page, type ParameterInformation } from './panel';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). */
-const escapeHtml = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The model number on each face (the words at the foot tell them apart). Why: hold it for the module's board. */
 const MODEL = 'M5204';
 /** The pages on the list, and the degrees of one detent of the wheel. */
@@ -105,16 +104,16 @@ export class TouchPanelView {
     const top = Math.floor(page / LIST) * LIST;
     const list = Array.from({ length: LIST }, (_, offset) => {
       const listedPage = pages[top + offset], on = top + offset === page;
-      return listedPage ? `<button type="button" class="tp-scr${on ? ' on' : ''}" data-tp-page="${top + offset}" aria-pressed="${on}" title="${escapeHtml(listedPage.name)}${on && this.edit ? ': click to rename' : ''}">${dotName(listedPage.name, 8, '', on ? 'green' : 'red')}</button>` : `<div class="tp-scr tp-none">${dotName(' ', 8)}</div>`;
+      return listedPage ? `<button type="button" class="tp-scr${on ? ' on' : ''}" data-tp-page="${top + offset}" aria-pressed="${on}" title="${escapeMarkup(listedPage.name)}${on && this.edit ? ': click to rename' : ''}">${dotName(listedPage.name, 8, '', on ? 'green' : 'red')}</button>` : `<div class="tp-scr tp-none">${dotName(' ', 8)}</div>`;
     }).join('');
     const key = (action: string, label: string, title: string, on = false, off = false) =>
-      `<button type="button" class="wbs-key${on ? ' active' : ''}" data-tp-do="${action}" aria-pressed="${on}" title="${escapeHtml(title)}"${off || !panel.online ? ' disabled' : ''}>${label}</button>`;
+      `<button type="button" class="wbs-key${on ? ' active' : ''}" data-tp-do="${action}" aria-pressed="${on}" title="${escapeMarkup(title)}"${off || !panel.online ? ' disabled' : ''}>${label}</button>`;
     const keys = (keyCount: number, ...keyHtmls: string[]) => `<div class="wbs-keys" style="--wbs-keys:${keyCount}">${keyHtmls.join('')}</div>`;
     const group = (title: string, body: string) => `<div class="wbs-mod-grp${idle}" data-title="${title}">${body}</div>`;
     // data-card: the card of the face (module.json name); the foot of the glass is a page name that the user changes
     const moduleHtml = (units: number, className: string, card: string, does: string, body: string) => `<section class="wbs-mod ir-mod tp-mod ${className}" data-card="${card}" data-rack-units="${units}" style="--rack-units:${units}" aria-label="TOUCH PANEL ${does}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>${body}<div class="wbs-mod-does">${does}</div></section>`;
-    const screen = (action: string, text: string, title: string, colour: 'yellow' | 'red' = 'red') => `<button type="button" class="tp-scr" data-tp-do="${action}" title="${escapeHtml(title)}"${panel.online ? '' : ' disabled'}>${dotName(text, 8, '', colour)}</button>`;
+    const screen = (action: string, text: string, title: string, colour: 'yellow' | 'red' = 'red') => `<button type="button" class="tp-scr" data-tp-do="${action}" title="${escapeMarkup(title)}"${panel.online ? '' : ' disabled'}>${dotName(text, 8, '', colour)}</button>`;
 
     const about = !chosen ? '' : [
       group('NAME', screen('name', chosen.label, 'Click to rename. LOGIC keeps its blocks: they know the control by its id', 'yellow')),
@@ -132,7 +131,7 @@ export class TouchPanelView {
         + keys(2, key('new', 'NEW', 'A new page', false, !this.edit), key('del', 'DEL', 'Delete this page (asks first)', false, !this.edit || pages.length < 2)) + keys(1, key('full', 'FULL', 'The glass on the whole screen (Esc ends it)'))))}
       ${moduleHtml(1, 'tp-adds', 'Touch Panel Add', 'ADD', group('ADD', keys(1, ...KINDS.map((kind) => key(`add-${kind}`, kind.toUpperCase(), `Add a ${kind} to the page`, false, !this.edit))))
         + group('PICKED', keys(2, key('copy', 'COPY', 'Copy the picked control', false, !chosen), key('delete', 'DEL', 'Delete the picked control', false, !chosen))))}
-      ${moduleHtml(7, 'tp-panel', 'Touch Panel', escapeHtml(this.page.name), `<div class="tp-glass${this.edit ? ' tp-edit' : ''}${idle}" style="--tp-c:${columns};--tp-r:${rows}" role="group" aria-label="Panel ${escapeHtml(this.page.name)}">${this.page.controls.map((control) => this.html(control)).join('')}
+      ${moduleHtml(7, 'tp-panel', 'Touch Panel', escapeMarkup(this.page.name), `<div class="tp-glass${this.edit ? ' tp-edit' : ''}${idle}" style="--tp-c:${columns};--tp-r:${rows}" role="group" aria-label="Panel ${escapeMarkup(this.page.name)}">${this.page.controls.map((control) => this.html(control)).join('')}
         ${panel.online ? '' : `<div class="tp-away">${dotName('NO TAP', 8)}</div>`}</div>`)}
       ${moduleHtml(1, 'tp-about', 'Touch Panel Control', 'CONTROL', about || group('CONTROL', `<div class="tp-scr">${dotName(this.edit ? 'PICK ONE' : 'EDIT', 8)}</div>`))}
     </div>`;
@@ -145,7 +144,7 @@ export class TouchPanelView {
   /** A draw waits for the end of a hand or a menu. */
   private late = false;
 
-  /** Gives the HTML of one control. */
+  /** Gives the HTML (HyperText Markup Language) of one control. */
   private html(control: Control): string {
     // As many letters as the width gives, and never fewer than the longest word of a button needs.
     const wide = Math.max(3, Math.round(control.w * 2), ...control.label.split(' ').map((word) => word.length)), small = this.letters(control), on = control.id === this.picked && this.edit;
@@ -162,8 +161,8 @@ export class TouchPanelView {
     }[control.kind]();
     const role = { button: 'button', lamp: 'img', fader: 'slider', knob: 'slider', meter: 'meter', selector: 'button' }[control.kind];
     const range = ranged(control) ? ` aria-valuemin="${control.min}" aria-valuemax="${control.max}"${control.kind === 'fader' ? ' aria-orientation="vertical"' : ''}` : '';
-    return `<div class="tp-c tp-k-${control.kind}${on ? ' picked' : ''}" data-tp="${control.id}" role="${role}"${control.kind === 'lamp' || control.kind === 'meter' ? (this.edit ? ' tabindex="0"' : '') : ' tabindex="0"'}${range} aria-label="${escapeHtml(control.label)}"
-      title="${escapeHtml(`${control.label}${control.path ? ` → ${control.path}` : ''}`)}" style="${this.at(control)}">${body}${this.edit ? '<i class="tp-size" title="Drag to change the size"></i>' : ''}</div>`;
+    return `<div class="tp-c tp-k-${control.kind}${on ? ' picked' : ''}" data-tp="${control.id}" role="${role}"${control.kind === 'lamp' || control.kind === 'meter' ? (this.edit ? ' tabindex="0"' : '') : ' tabindex="0"'}${range} aria-label="${escapeMarkup(control.label)}"
+      title="${escapeMarkup(`${control.label}${control.path ? ` → ${control.path}` : ''}`)}" style="${this.at(control)}">${body}${this.edit ? '<i class="tp-size" title="Drag to change the size"></i>' : ''}</div>`;
   }
   /** Gives the letters of the small screens of a control (its name and its value). */
   private letters(control: Control): number { return Math.max(6, Math.round(control.w * 3.5)); }
