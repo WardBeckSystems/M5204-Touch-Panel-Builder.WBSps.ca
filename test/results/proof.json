@@ -1,0 +1,120 @@
+{
+ "format": 1,
+ "units": {
+  "api": {
+   "format": 1,
+   "unit": "api",
+   "status": "skipped",
+   "why": "--no-api",
+   "date": "2026-12-26T13:37:12Z",
+   "fingerprint": "f4bc38517e7461a1ff844909d0c06aa0da65ff63ed32415d12593100bc3fb259",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "bdceb9ec2810ae648122d8ccbc763ee7d3acd5a1",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "61d953f37a50"
+  },
+  "checks": {
+   "format": 1,
+   "unit": "checks",
+   "status": "skipped",
+   "why": "none listed",
+   "date": "2026-12-26T13:37:12Z",
+   "fingerprint": "f4bc38517e7461a1ff844909d0c06aa0da65ff63ed32415d12593100bc3fb259",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "bdceb9ec2810ae648122d8ccbc763ee7d3acd5a1",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "61d953f37a50"
+  },
+  "golden": {
+   "format": 1,
+   "unit": "golden",
+   "status": "pass",
+   "why": "1 view(s) as stored",
+   "date": "2026-12-26T13:37:12Z",
+   "fingerprint": "f4bc38517e7461a1ff844909d0c06aa0da65ff63ed32415d12593100bc3fb259",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "bdceb9ec2810ae648122d8ccbc763ee7d3acd5a1",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "61d953f37a50"
+  },
+  "links": {
+   "format": 1,
+   "unit": "links",
+   "status": "pass",
+   "why": "3 pages, 24 links, external skipped",
+   "date": "2026-12-26T13:37:12Z",
+   "fingerprint": "f4bc38517e7461a1ff844909d0c06aa0da65ff63ed32415d12593100bc3fb259",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "bdceb9ec2810ae648122d8ccbc763ee7d3acd5a1",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "61d953f37a50"
+  },
+  "rust": {
+   "format": 1,
+   "unit": "rust",
+   "status": "skipped",
+   "why": "--no-rust",
+   "date": "2026-12-26T13:37:12Z",
+   "fingerprint": "f4bc38517e7461a1ff844909d0c06aa0da65ff63ed32415d12593100bc3fb259",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "bdceb9ec2810ae648122d8ccbc763ee7d3acd5a1",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "61d953f37a50"
+  }
+ },
+ "sets": {
+  "61d953f37a50": [
+   "Touch-Panel-Builder.WBSps.ca/.github/workflows/links.yml",
+   "Touch-Panel-Builder.WBSps.ca/.gitignore",
+   "Touch-Panel-Builder.WBSps.ca/LICENSE",
+   "Touch-Panel-Builder.WBSps.ca/NOTICE",
+   "Touch-Panel-Builder.WBSps.ca/README.md",
+   "Touch-Panel-Builder.WBSps.ca/TEST.md",
+   "Touch-Panel-Builder.WBSps.ca/docs/bucket.png",
+   "Touch-Panel-Builder.WBSps.ca/docs/front-m5204-add.png",
+   "Touch-Panel-Builder.WBSps.ca/docs/front-m5204-control.png",
+   "Touch-Panel-Builder.WBSps.ca/docs/front-m5204-pages.png",
+   "Touch-Panel-Builder.WBSps.ca/docs/front.png",
+   "Touch-Panel-Builder.WBSps.ca/docs/pcb.png",
+   "Touch-Panel-Builder.WBSps.ca/midi/README.md",
+   "Touch-Panel-Builder.WBSps.ca/midi/profile.json",
+   "Touch-Panel-Builder.WBSps.ca/module-interface.json",
+   "Touch-Panel-Builder.WBSps.ca/module.json",
+   "Touch-Panel-Builder.WBSps.ca/rust/Cargo.toml",
+   "Touch-Panel-Builder.WBSps.ca/rust/build.rs",
+   "Touch-Panel-Builder.WBSps.ca/rust/examples/use_it.rs",
+   "Touch-Panel-Builder.WBSps.ca/rust/src/control.rs",
+   "Touch-Panel-Builder.WBSps.ca/rust/src/events.rs",
+   "Touch-Panel-Builder.WBSps.ca/rust/src/lib.rs",
+   "Touch-Panel-Builder.WBSps.ca/rust/src/plugin.rs",
+   "Touch-Panel-Builder.WBSps.ca/rust/src/store.rs",
+   "Touch-Panel-Builder.WBSps.ca/rust/src/tests.rs",
+   "Touch-Panel-Builder.WBSps.ca/test/golden/touchpanel.json",
+   "Touch-Panel-Builder.WBSps.ca/test/module-test.json",
+   "Touch-Panel-Builder.WBSps.ca/test/run.mjs",
+   "Touch-Panel-Builder.WBSps.ca/web/index.ts",
+   "Touch-Panel-Builder.WBSps.ca/web/panel.ts",
+   "Touch-Panel-Builder.WBSps.ca/web/touchpanel.css"
+  ]
+ }
+}
