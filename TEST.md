@@ -33,3 +33,11 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 6. Push FULL. Make sure that the glass fills the screen and that the controls work. Push Esc.
 
 Last test by hand: no record.
+
+## Test this repository alone
+
+A clone of this repository is enough: the shared crates come from git.
+
+```sh
+cargo test --locked --manifest-path rust/Cargo.toml
+```
