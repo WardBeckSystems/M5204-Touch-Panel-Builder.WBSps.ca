@@ -1,0 +1,144 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "M5204",
+   "title": "Touch Panel, Pages, Add, Control",
+   "plugin": "touchpanel",
+   "source": [
+    "rust/src/lib.rs",
+    "rust/src/plugin.rs",
+    "rust/src/control.rs",
+    "rust/src/events.rs",
+    "rust/src/store.rs",
+    "web/panel.ts"
+   ],
+   "blocks": [
+    {
+     "id": "hands",
+     "label": "GLASS",
+     "role": "input",
+     "does": "POST /api/touchpanel press or set"
+    },
+    {
+     "id": "editor",
+     "label": "EDITOR",
+     "role": "input",
+     "does": "POST page, new_page, name_page, delete_page, add, edit, copy, delete"
+    },
+    {
+     "id": "pages",
+     "label": "PAGES",
+     "role": "store",
+     "does": "At most 32 pages of 128 controls on 24 × 14 squares, saved in touchpanel.json",
+     "parameters": [
+      "touchpanel/page"
+     ]
+    },
+    {
+     "id": "action",
+     "label": "PRESS AND SET",
+     "role": "processor",
+     "does": "Latch or momentary buttons; values coerced to the control's range, step or choices"
+    },
+    {
+     "id": "values",
+     "label": "OWN VALUES",
+     "role": "store",
+     "does": "The value of each control that is not bound"
+    },
+    {
+     "id": "registry",
+     "label": "PARAMETER REGISTRY",
+     "role": "store",
+     "does": "One touchpanel/<id> per unbound control; a bound control drives its own parameter",
+     "parameters": [
+      "touchpanel/button-4",
+      "touchpanel/button-5",
+      "touchpanel/button-6",
+      "touchpanel/fader-1",
+      "touchpanel/knob-7",
+      "touchpanel/lamp-8",
+      "touchpanel/meter-2",
+      "touchpanel/meter-3"
+     ]
+    },
+    {
+     "id": "events",
+     "label": "EVENT LIST",
+     "role": "detector",
+     "does": "The last 1024 press, release and change events, numbered from the clock"
+    },
+    {
+     "id": "logic",
+     "label": "LOGIC READS",
+     "role": "output",
+     "does": "GET /api/touchpanel/events?since= gives events and all values"
+    },
+    {
+     "id": "poll",
+     "label": "FACE VALUES",
+     "role": "output",
+     "does": "GET /api/touchpanel/values?look=1, face timer 200 ms"
+    }
+   ],
+   "connections": [
+    [
+     "hands",
+     "action"
+    ],
+    [
+     "action",
+     "values"
+    ],
+    [
+     "action",
+     "registry"
+    ],
+    [
+     "registry",
+     "action"
+    ],
+    [
+     "action",
+     "events"
+    ],
+    [
+     "values",
+     "registry"
+    ],
+    [
+     "values",
+     "poll"
+    ],
+    [
+     "events",
+     "logic"
+    ],
+    [
+     "registry",
+     "poll"
+    ],
+    [
+     "registry",
+     "logic"
+    ],
+    [
+     "editor",
+     "pages",
+     "control"
+    ],
+    [
+     "pages",
+     "action",
+     "control"
+    ],
+    [
+     "registry",
+     "events",
+     "control"
+    ]
+   ]
+  }
+ ]
+}

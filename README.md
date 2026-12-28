@@ -1,5 +1,40 @@
 # TOUCH PANEL BUILDER
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M5204 Touch Panel, Pages, Add, Control
+
+```mermaid
+flowchart LR
+    M5204__hands(["GLASS"])
+    M5204__editor(["EDITOR"])
+    M5204__pages[("PAGES")]
+    M5204__action["PRESS AND SET"]
+    M5204__values[("OWN VALUES")]
+    M5204__registry[("PARAMETER REGISTRY")]
+    M5204__events>"EVENT LIST"]
+    M5204__logic(["LOGIC READS"])
+    M5204__poll(["FACE VALUES"])
+    M5204__hands --> M5204__action
+    M5204__action --> M5204__values
+    M5204__action --> M5204__registry
+    M5204__registry --> M5204__action
+    M5204__action --> M5204__events
+    M5204__values --> M5204__registry
+    M5204__values --> M5204__poll
+    M5204__events --> M5204__logic
+    M5204__registry --> M5204__poll
+    M5204__registry --> M5204__logic
+    M5204__editor -.-> M5204__pages
+    M5204__pages -.-> M5204__action
+    M5204__registry -.-> M5204__events
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

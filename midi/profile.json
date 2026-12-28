@@ -33,7 +33,8 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
       "parameters": [
         {
@@ -91,6 +92,140 @@
           "max": 31.0,
           "step": 1.0,
           "unit": ""
+        }
+      ],
+      "blocks": [
+        {
+          "name": "M5204/hands",
+          "label": "GLASS",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M5204/editor",
+          "label": "EDITOR",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M5204/pages",
+          "label": "PAGES",
+          "role": "store",
+          "parameters": [
+            "touchpanel/page"
+          ]
+        },
+        {
+          "name": "M5204/action",
+          "label": "PRESS AND SET",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M5204/values",
+          "label": "OWN VALUES",
+          "role": "store",
+          "parameters": []
+        },
+        {
+          "name": "M5204/registry",
+          "label": "PARAMETER REGISTRY",
+          "role": "store",
+          "parameters": [
+            "touchpanel/button-4",
+            "touchpanel/button-5",
+            "touchpanel/button-6",
+            "touchpanel/fader-1",
+            "touchpanel/knob-7",
+            "touchpanel/lamp-8",
+            "touchpanel/meter-2",
+            "touchpanel/meter-3"
+          ]
+        },
+        {
+          "name": "M5204/events",
+          "label": "EVENT LIST",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M5204/logic",
+          "label": "LOGIC READS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M5204/poll",
+          "label": "FACE VALUES",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M5204/hands",
+          "destination": "M5204/action",
+          "control": false
+        },
+        {
+          "source": "M5204/action",
+          "destination": "M5204/values",
+          "control": false
+        },
+        {
+          "source": "M5204/action",
+          "destination": "M5204/registry",
+          "control": false
+        },
+        {
+          "source": "M5204/registry",
+          "destination": "M5204/action",
+          "control": false
+        },
+        {
+          "source": "M5204/action",
+          "destination": "M5204/events",
+          "control": false
+        },
+        {
+          "source": "M5204/values",
+          "destination": "M5204/registry",
+          "control": false
+        },
+        {
+          "source": "M5204/values",
+          "destination": "M5204/poll",
+          "control": false
+        },
+        {
+          "source": "M5204/events",
+          "destination": "M5204/logic",
+          "control": false
+        },
+        {
+          "source": "M5204/registry",
+          "destination": "M5204/poll",
+          "control": false
+        },
+        {
+          "source": "M5204/registry",
+          "destination": "M5204/logic",
+          "control": false
+        },
+        {
+          "source": "M5204/editor",
+          "destination": "M5204/pages",
+          "control": true
+        },
+        {
+          "source": "M5204/pages",
+          "destination": "M5204/action",
+          "control": true
+        },
+        {
+          "source": "M5204/registry",
+          "destination": "M5204/events",
+          "control": true
         }
       ]
     }
