@@ -156,12 +156,12 @@ export class TouchPanelView {
       lamp: () => `<i class="tp-lamp"></i>${name}`,
       fader: () => `<span class="tp-track"><i class="tp-cap"></i></span><span class="tp-val"></span>${name}`,
       meter: () => `<span class="tp-bar"><i></i></span>${name}`,
-      knob: () => `<span class="tp-knob">${wheelArt(`tp-${control.id}`)}</span><span class="tp-val"></span>${name}`,
+      knob: () => `<span class="tp-knob">${wheelArt(escapeMarkup(`tp-${control.id}`))}</span><span class="tp-val"></span>${name}`,
       selector: () => `<span class="tp-val"></span>${name}`,
     }[control.kind]();
     const role = { button: 'button', lamp: 'img', fader: 'slider', knob: 'slider', meter: 'meter', selector: 'button' }[control.kind];
-    const range = ranged(control) ? ` aria-valuemin="${control.min}" aria-valuemax="${control.max}"${control.kind === 'fader' ? ' aria-orientation="vertical"' : ''}` : '';
-    return `<div class="tp-c tp-k-${control.kind}${on ? ' picked' : ''}" data-tp="${control.id}" role="${role}"${control.kind === 'lamp' || control.kind === 'meter' ? (this.edit ? ' tabindex="0"' : '') : ' tabindex="0"'}${range} aria-label="${escapeMarkup(control.label)}"
+    const range = ranged(control) ? ` aria-valuemin="${escapeMarkup(control.min)}" aria-valuemax="${escapeMarkup(control.max)}"${control.kind === 'fader' ? ' aria-orientation="vertical"' : ''}` : '';
+    return `<div class="tp-c tp-k-${control.kind}${on ? ' picked' : ''}" data-tp="${escapeMarkup(control.id)}" role="${role}"${control.kind === 'lamp' || control.kind === 'meter' ? (this.edit ? ' tabindex="0"' : '') : ' tabindex="0"'}${range} aria-label="${escapeMarkup(control.label)}"
       title="${escapeMarkup(`${control.label}${control.path ? ` → ${control.path}` : ''}`)}" style="${this.at(control)}">${body}${this.edit ? '<i class="tp-size" title="Drag to change the size"></i>' : ''}</div>`;
   }
   /** Gives the letters of the small screens of a control (its name and its value). */
