@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* TOUCH PANEL BUILDER (Touch-Panel-Builder.WBSps.ca/web/index.ts): PAGES · ADD · the GLASS · CONTROL. Plates and ink from
+/* TOUCH PANEL BUILDER (SUB MODULE - Touch-Panel-Builder.WBSps.ca/web/index.ts): PAGES · ADD · the GLASS · CONTROL. Plates and ink from
    the theme tokens; the glass and its parts are black screens, as the keys of the STREAM DECK. */
 .tp-mod { display: flex; flex-direction: column; gap: 4px; }
 .tp-list { display: flex; flex-direction: column; gap: 2px; }
