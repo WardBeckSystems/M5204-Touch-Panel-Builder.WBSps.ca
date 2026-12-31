@@ -5,8 +5,8 @@
 //! Why a separate file: the host contract (wbs-plugin) stays apart from the panel's state. Used by: lib.rs (`plug`),
 //! the host (it calls `wbs_touchpanel::plug`).
 
-use wbs_plugin::params::Param;
-use wbs_plugin::reply::loads_obj;
+use wbs_plugin::params::Parameter;
+use wbs_plugin::reply::loads_object;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
 /// The TOUCH PANEL BUILDER plugin. Why: the host routes /api/touchpanel to it.
@@ -44,7 +44,7 @@ impl Plugin for TouchPanelPlugin {
     }
     /// Answers POST /api/touchpanel. Why: the face, LOGIC and the API (Application Programming Interface) card change the panel here.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/touchpanel").then(|| loads_obj(body).and_then(|posted| crate::post(&posted)).map(|reply| json_reply(&reply)))
+        (path == "/api/touchpanel").then(|| loads_object(body).and_then(|posted| crate::post(&posted)).map(|reply| json_reply(&reply)))
     }
 }
 
@@ -64,9 +64,9 @@ pub(crate) fn declare() {
 
 /// Gives the page and one parameter for each control. A bound control is left out: its parameter is in the registry
 /// already. Why: IS-07, IS-12, the API card and LOGIC read this list.
-pub fn params() -> Vec<Param> {
+pub fn params() -> Vec<Parameter> {
     const MODULE: &str = "touchpanel";
-    let mut out = vec![Param::number(MODULE, "touchpanel/page", "TOUCH PANEL · PAGE", 0.0, (crate::MOST_PAGES - 1) as f64, "", 1.0)
+    let mut out = vec![Parameter::number(MODULE, "touchpanel/page", "TOUCH PANEL · PAGE", 0.0, (crate::MOST_PAGES - 1) as f64, "", 1.0)
         .read("/api/touchpanel/values", "/page")
         .write("/api/touchpanel", r#"{"page": $v}"#)];
     let state = crate::panel_state();
@@ -75,12 +75,12 @@ pub fn params() -> Vec<Param> {
         let (path, label) = (format!("touchpanel/{id}"), format!("TOUCH PANEL · {}", control["label"].as_str().unwrap_or(id)));
         let field = |key: &str| control[key].as_f64().unwrap_or(0.0);
         let parameter = match control["kind"].as_str().unwrap_or_default() {
-            "button" | "lamp" => Param::boolean(MODULE, path, label),
+            "button" | "lamp" => Parameter::boolean(MODULE, path, label),
             "selector" => {
                 let options: Vec<&str> = control["options"].as_array().into_iter().flatten().filter_map(|option| option.as_str()).collect();
-                Param::options(MODULE, path, label, &options)
+                Parameter::options(MODULE, path, label, &options)
             }
-            _ => Param::number(MODULE, path, label, field("min"), field("max"), unit(control["unit"].as_str().unwrap_or_default()), field("step")),
+            _ => Parameter::number(MODULE, path, label, field("min"), field("max"), unit(control["unit"].as_str().unwrap_or_default()), field("step")),
         };
         out.push(parameter.read("/api/touchpanel/values", format!("/by/{id}")).write("/api/touchpanel", format!(r#"{{"set": {{"id": "{id}", "value": $v}}}}"#)));
     }
