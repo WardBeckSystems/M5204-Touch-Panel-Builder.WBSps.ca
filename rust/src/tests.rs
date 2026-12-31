@@ -115,3 +115,23 @@ fn each_control_is_a_parameter() {
     set("button-4", &json!(true)).unwrap();
     assert_eq!(values(false).pointer(&mute.get.as_ref().unwrap().1), Some(&json!(true)));
 }
+
+#[test]
+fn a_deleted_control_leaves_nothing_behind() {
+    let mut state = { let (pages, next) = default_pages(); State { page: 0, pages, next, values: HashMap::new(), held: HashSet::new(), events: events::Events::new() } };
+    let kept = state.controls().next().unwrap()["id"].as_str().unwrap().to_string();
+    for id in [kept.as_str(), "button-900"] {
+        state.values.insert(id.into(), json!(true));
+        state.held.insert(id.into());
+        state.events.sense(id, &json!(1));
+    }
+    state.forget_deleted();
+    assert_eq!((state.values.len(), state.held.len(), state.events.seen.len()), (1, 1, 1));
+    assert!(state.values.contains_key(&kept));
+}
+
+#[test]
+fn the_path_of_a_bound_control_is_short() {
+    assert!(clean(&json!({"id": "a", "kind": "lamp", "path": "p".repeat(200)})).is_ok());
+    assert!(clean(&json!({"id": "a", "kind": "lamp", "path": "p".repeat(201)})).is_err());
+}
