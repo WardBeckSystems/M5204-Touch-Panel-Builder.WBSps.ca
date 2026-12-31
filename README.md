@@ -61,6 +61,215 @@ selectors on a sheet of glass.
 | The glass | The panel: 24 × 14 squares. EDIT off: the controls work. EDIT on: a drag moves a control, its corner changes its size, a click picks it. |
 | CONTROL | The picked control: its name, how it acts, its range or its choices, what it drives, and TO LOGIC. |
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+- M5204 Touch Panel
+- M5204 Touch Panel Pages
+- M5204 Touch Panel Add
+- M5204 Touch Panel Control
+
+### M5204 Touch Panel
+
+#### What it is for
+
+The glass is a panel that you draw yourself, with buttons, faders, knobs, meters, lamps and selectors. Use it to give an operator only the controls that the job needs.
+
+#### How it works
+
+The panel has 24 squares across and 14 down. With EDIT off the controls work. With EDIT on you move them and change their size. A control can start a LOGIC program, work a control of the Audio Tap, or do both. The Tap keeps the panel, so each screen that shows it has the same state.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **The glass** | Shows the controls of the page. With EDIT on, drag a control to move it, drag its corner to change its size, and click it to pick it. |
+| 2 | **Buttons** | On the glass, where you put them. Are green while they are on. MOMENTARY is on while you hold it. LATCH changes at each push. |
+| 3 | **Faders and knobs** | On the glass, where you put them. Set a value in their own range. The screen on the control shows the value. |
+| 4 | **Meters and lamps** | On the glass, where you put them. Show a value or a state. You cannot move them. |
+| 5 | **Selectors** | On the glass, where you put them. Open a list of choices when you click them. |
+
+#### How to arrange the controls
+
+1. Push EDIT at PAGES.
+2. Drag each control to its place.
+3. Drag the corner of a control to make it larger.
+4. Push EDIT again.
+
+**Result:** The controls stay where you put them, and they work.
+
+#### How to use the panel on a full screen
+
+1. Go to the page that you need.
+2. Push FULL at PAGES.
+3. Touch the controls on the glass.
+4. Push Escape to go back.
+
+**Result:** The glass uses the whole screen, with nothing else to touch.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| A control moves when you touch it, and it does not work. | EDIT is on. | Push EDIT at PAGES to turn it off. |
+| A button lights, but nothing occurs. | It drives nothing, and no LOGIC program uses it. | Pick it with EDIT on, and set DRIVES or push TO LOGIC. |
+| The glass shows NO TAP. | The Audio Tap does not run, and the panel is in the Tap. | Start the Ward-Beck Audio Tap on this computer. |
+
+#### Good to know
+
+- The first panel is an example, with controls such as MASTER VOL, SYSTEM MUTE and ON AIR.
+- On a keyboard, Tab goes to the next control, Space pushes a button, and the arrows move a fader or a knob.
+
+### M5204 Touch Panel Pages
+
+#### What it is for
+
+This module selects the page of the touch panel and turns the edit mode on. Start here when you want to use or change the panel.
+
+#### How it works
+
+A panel can have 32 pages. The page is the same on all the screens that show this panel, because the Audio Tap keeps it. EDIT belongs to this screen only: another person can use the panel while you change it.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Page list** | Shows five pages, the open one in green. Click a page to open it. With EDIT on, a click on the green name lets you write a new one, 16 characters at most. |
+| 2 | **Wheel** | Goes to the next or the previous page, one page for each detent. |
+| 3 | **EDIT** | Changes between use and edit. |
+| 4 | **NEW** | Adds an empty page. It works with EDIT on. |
+| 5 | **DEL** | Deletes the page. It asks you first, and works with EDIT on when there are two pages or more. |
+| 6 | **FULL** | Shows the glass on the whole screen. Escape ends it. |
+
+#### How to make a new page
+
+1. Push EDIT.
+2. Push NEW.
+3. Open the new page in the list.
+4. Click its green name and write a name.
+5. Add the controls with the ADD module.
+6. Push EDIT to finish.
+
+**Result:** The page is in the list and ready for use.
+
+#### How to delete a page
+
+1. Open the page.
+2. Push EDIT.
+3. Push DEL.
+4. Pick DELETE with the name of the page.
+
+**Result:** The page and all its controls are gone.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| NEW and DEL are grey. | EDIT is off. | Push EDIT. |
+| DEL stays grey with EDIT on. | The panel has only one page. | Make another page first. |
+| The page changes while you work. | Somebody opened another page on a different screen. | Agree on the page: all the screens show the same one. |
+
+### M5204 Touch Panel Add
+
+#### What it is for
+
+This module puts a new control on the open page of the touch panel. It also copies or deletes the control that you picked.
+
+#### How it works
+
+Each key of ADD makes one kind of control near the top left corner of the glass and picks it for you. You then drag it to its place and set it at the CONTROL module. The keys work only while EDIT is on. A page can have 128 controls.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **BUTTON** | Adds a button. It starts as MOMENTARY. |
+| 2 | **FADER** | Adds a fader with a range from −60 to +10 dB. |
+| 3 | **KNOB** | Adds a knob with a range from −60 to +10 dB. |
+| 4 | **METER** | Adds a meter with a range from −60 to 0 dB. |
+| 5 | **LAMP** | Adds a lamp. |
+| 6 | **SELECTOR** | Adds a selector with the choices A, B and C. |
+| 7 | **COPY** | Makes a second control like the picked one. |
+| 8 | **DEL** | Deletes the picked control at once. |
+
+#### How to add a mute button
+
+1. Push EDIT at PAGES.
+2. Push BUTTON.
+3. Drag the new button to its place.
+4. Write its name at NAME.
+5. Push LATCH at ACTS.
+
+**Result:** The button has its name and stays on until you push it again.
+
+#### How to make a row of equal faders
+
+1. Click a fader on the glass.
+2. Push COPY.
+3. Drag the copy beside the first one.
+4. Do this again for each fader that you need.
+
+**Result:** The faders have the same size and range.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| All keys are grey. | EDIT is off, or the Audio Tap does not run. | Push EDIT at PAGES, or start the Tap. |
+| COPY and DEL are grey, and the ADD keys are not. | No control is picked. | Click a control on the glass. |
+| The new control is on top of another one. | Each new control starts at the same place. | Drag it to a free place. |
+
+### M5204 Touch Panel Control
+
+#### What it is for
+
+This module sets what the picked control of the touch panel does. Use it after you add a control: give it a name, a range and a function.
+
+#### How it works
+
+The module is empty until EDIT is on and you click a control on the glass. It then shows only the settings that this kind of control has. DRIVES connects it to a control of the Audio Tap. LOGIC at DRIVES means that only a LOGIC program uses it.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Screen** | Tells you what to do next: EDIT, or PICK ONE when EDIT is on. |
+| 2 | **NAME** | With EDIT on and a control picked on the glass. Holds the name of the control, 16 characters at most. Click it to write. LOGIC programs still work after a new name. |
+| 3 | **ACTS** | With EDIT on and a control picked on the glass. Sets a button to MOMENTARY (on while you hold it) or LATCH (changes at each push). |
+| 4 | **MAX, MIN, UNIT** | With EDIT on and a control picked on the glass. Set the range and the unit of a fader, a knob or a meter that drives no control of the Tap. |
+| 5 | **CHOICES** | With EDIT on and a control picked on the glass. Holds the choices of a selector, with commas between them. |
+| 6 | **DRIVES** | With EDIT on and a control picked on the glass. Selects the control of the Tap that this one works: the module first, then the control. The range comes with it. |
+| 7 | **TO LOGIC** | With EDIT on and a control picked on the glass. Puts the control as a block on the LOGIC canvas. |
+
+#### How to make a fader control a console channel
+
+1. Push EDIT at PAGES.
+2. Click the fader on the glass.
+3. Click the DRIVES screen.
+4. Pick the module of the console, then the level of the channel.
+5. Push EDIT to finish.
+
+**Result:** The fader on the glass and the fader of the console move together.
+
+#### How to start a LOGIC program with a button
+
+1. Push EDIT and click the button.
+2. Push TO LOGIC.
+3. Add the blocks that the button must start.
+
+**Result:** The program starts each time that somebody pushes the button.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The module shows only EDIT. | The edit mode is off. | Push EDIT at PAGES. |
+| MAX and MIN do not show for a fader. | The fader drives a control of the Tap and uses the range of that control. | Set DRIVES to LOGIC ONLY when you want your own range. |
+| The control that you need is not in the DRIVES list. | The list shows only controls of the same kind, such as switches for a button. | Use a fader or a knob for a number, and a selector for a list. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
