@@ -11,6 +11,7 @@
       "src/app/api-hover",
       "src/core/escape-markup",
       "src/core/tap-base",
+      "src/core/two-presses",
       "src/modules/knob-drag",
       "src/modules/logic/to-canvas",
       "src/modules/visible-loop",

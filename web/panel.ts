@@ -27,7 +27,7 @@ export interface Page { name: string; controls: Control[] }
 /** The reply of GET /api/touchpanel. `rev` increases at each change. */
 export interface Panel { rev: number; page: number; pages: Page[]; cols: number; rows: number }
 /** One parameter of GET /api/params. Why: the BIND lists. */
-export interface ParameterInformation { path: string; label: string; module: string; kind: string; min?: number; max?: number; unit?: string; step?: number; options?: string[] }
+export interface ParameterInformation { path: string; label: string; module: string; kind: string; min?: number; max?: number; unit?: string; step?: number; options?: string[]; two_presses?: string }
 
 /** Gives the state without a Tap: one empty page. */
 const fresh = (): Panel => ({ rev: 0, page: 0, pages: [{ name: 'MAIN', controls: [] }], cols: 24, rows: 14 });
@@ -85,6 +85,7 @@ class PanelState {
     if (!Array.isArray(reply?.pages)) throw new Error('not a panel');
     const text = JSON.stringify({ ...reply, rev: 0 }), was = this.online;
     this.online = true;
+    this.rowOf(null); // reads the two-press marks before the first press needs them
     if (text === this.shape && was) return;
     this.shape = text; this.reply = reply;
     this.pageListeners.forEach((listener) => listener());
@@ -117,7 +118,21 @@ class PanelState {
   /** Reads the parameters of the Tap, without the panel's own. Why: the BIND lists. */
   async parameters(): Promise<ParameterInformation[]> {
     const reply = await this.get('/api/params').catch(() => ({ params: [] }));
-    return ((reply.params ?? []) as ParameterInformation[]).filter((parameter) => parameter.module !== 'touchpanel');
+    const list = ((reply.params ?? []) as ParameterInformation[]).filter((parameter) => parameter.module !== 'touchpanel');
+    this.marked = new Map(list.filter((parameter) => typeof parameter.two_presses === 'string').map((parameter) => [parameter.path, parameter.two_presses as string]));
+    return list;
+  }
+
+  /**
+   * The parameters that take two presses while a show is ON AIR, with their row of the Tap's table (XTM (Ward-Beck XTM
+   * console) issue 400). Null until they were read. Why: a button that drives one asks before it posts.
+   */
+  marked: Map<string, string> | null = null;
+  private markedAskedAt = 0;
+  /** Gives the row of the table for a parameter path, or undefined. Reads the marks one time, and again after a minute. */
+  rowOf(path: string | null | undefined): string | undefined {
+    if (Date.now() - this.markedAskedAt > 60_000) { this.markedAskedAt = Date.now(); void this.parameters(); }
+    return path ? this.marked?.get(path) : undefined;
   }
 }
 

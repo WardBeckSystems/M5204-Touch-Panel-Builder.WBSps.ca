@@ -121,6 +121,7 @@ The panel has 24 squares across and 14 down. With EDIT off the controls work. Wi
 
 - The first panel is an example, with controls such as MASTER VOL, SYSTEM MUTE and ON AIR.
 - On a keyboard, Tab goes to the next control, Space pushes a button, and the arrows move a fader or a knob.
+- While a show is ON AIR, a button that turns on a risky parameter, such as solo in place, takes two presses. The first press makes the button say PRESS AGAIN. Push it again within 3 seconds.
 
 ### M5204 Touch Panel Pages
 

@@ -24,6 +24,7 @@ import { knobDrag, knobDragTravel, wheelTravel } from '../../src/modules/knob-dr
 import { blocksToLogic } from '../../src/modules/logic/to-canvas';
 import { KINDS, panel, type Control, type Kind, type Page, type ParameterInformation } from './panel';
 import { escapeMarkup } from '../../src/core/escape-markup';
+import { mayAct, type TwoPressRow } from '../../src/core/two-presses';
 
 /** The model number on each face (the words at the foot tell them apart). Why: hold it for the module's board. */
 const MODEL = 'M5204';
@@ -225,9 +226,20 @@ export class TouchPanelView {
     const value = Math.min(control.max!, control.min! + Math.round((Math.min(1, Math.max(0, fraction)) * (control.max! - control.min!)) / control.step!) * control.step!);
     if (value !== panel.values[control.id]) this.set(control, +value.toFixed(3));
   }
+  /**
+   * Asks for the second press when the button drives a parameter that the Tap marks for two presses, a show is ON AIR
+   * and the press would turn the thing on (XTM (Ward-Beck XTM console) issue 400). All else: true, act now.
+   */
+  private mayPress(control: Control, event?: Event): boolean {
+    const row = panel.rowOf(control.path);
+    if (!row || (control.mode === 'latch' && panel.values[control.id] === true)) return true;
+    const channel = Number(/^faders\/(\d+)\//.exec(control.path ?? '')?.[1]);
+    return mayAct({ row: row as TwoPressRow, target: control.path!, root: this.element, selector: `[data-tp=${JSON.stringify(control.id)}]`, channel: Number.isInteger(channel) ? channel : undefined, words: control.label || control.path!, event });
+  }
   /** Presses a button. */
-  private press(control: Control): void {
+  private press(control: Control, event?: Event): void {
     if (this.held.has(control.id)) return;
+    if (!this.mayPress(control, event)) return;
     this.held.add(control.id);
     panel.post({ press: { id: control.id, down: true } });
     this.show(control, control.mode === 'latch' ? panel.values[control.id] !== true : true);
@@ -251,7 +263,7 @@ export class TouchPanelView {
     if (!hit || !panel.online) return;
     const [element, control] = hit;
     if (this.edit) { this.move(pointerEvent, element, control); return; }
-    if (control.kind === 'button') { element.setPointerCapture(pointerEvent.pointerId); this.press(control); return; }
+    if (control.kind === 'button') { element.setPointerCapture(pointerEvent.pointerId); this.press(control, pointerEvent); return; }
     if (control.kind === 'knob') {
       this.hand = control.id;
       knobDragTravel(pointerEvent, element, { minimum: control.min!, maximum: control.max!, step: control.step }, place(control, panel.values[control.id]), (fraction) => this.turn(control, fraction), () => this.drop());
@@ -320,7 +332,7 @@ export class TouchPanelView {
       else if (keyEvent.key === 'Delete' || keyEvent.key === 'Backspace') { this.picked = null; panel.post({ delete: control.id }); }
       else if (direction) { this.picked = control.id; panel.post({ edit: keyEvent.shiftKey ? { id: control.id, w: control.w + direction[0], h: control.h + direction[1] } : { id: control.id, x: control.x + direction[0], y: control.y + direction[1] } }); }
       else return;
-    } else if (enter && control.kind === 'button') { if (!keyEvent.repeat) this.press(control); }
+    } else if (enter && control.kind === 'button') { if (!keyEvent.repeat) this.press(control, keyEvent); }
     else if (enter && control.kind === 'selector') this.choose(control);
     else if (direction && (control.kind === 'fader' || control.kind === 'knob')) this.turn(control, place(control, panel.values[control.id]) + ((direction[0] - direction[1]) * control.step!) / (control.max! - control.min!));
     else return;
