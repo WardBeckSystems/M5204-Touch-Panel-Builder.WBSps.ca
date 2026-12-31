@@ -298,40 +298,7 @@ Hold the model number M5204 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#touchpanel](https://xtm.wbsps.ca/#touchpanel). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-**M5204 Touch Panel**
-
-1. PUSH EDIT at PAGES.
-2. HOLD a control and drag it.
-3. HOLD its corner to change its size.
-4. PUSH EDIT again to use the panel.
-5. PUSH a button on the glass.
-6. WATCH it light green.
-
-**M5204 Touch Panel Pages**
-
-1. TURN the wheel to pick a page.
-2. PUSH EDIT to change the panel.
-3. PUSH NEW for an empty page.
-4. PUSH EDIT again to use the panel.
-5. PUSH FULL.
-6. WATCH the glass fill the screen.
-
-**M5204 Touch Panel Add**
-
-1. PUSH EDIT at PAGES.
-2. PUSH BUTTON, or another kind.
-3. WATCH the new control on the glass.
-4. PUSH COPY for one more like it.
-5. WATCH the copy beside it.
-
-**M5204 Touch Panel Control**
-
-1. PUSH EDIT at PAGES.
-2. PICK a control on the glass.
-3. PUSH the NAME screen to rename it.
-4. PICK what it moves at DRIVES.
-5. PUSH TO LOGIC to write its program.
-6. WATCH LOGIC open with its block.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 ## Controls
