@@ -20,7 +20,7 @@ import { dotName, twoLines, setDotAlarm, clearDotAlarm } from '../../src/views/x
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { wheelArt } from '../../src/modules/wheel-art';
-import { knobDrag, knobDragT, wheelT } from '../../src/modules/knob-drag';
+import { knobDrag, knobDragTravel, wheelTravel } from '../../src/modules/knob-drag';
 import { blocksToLogic } from '../../src/modules/logic/to-canvas';
 import { KINDS, panel, type Control, type Kind, type Page, type ParameterInformation } from './panel';
 import { escapeMarkup } from '../../src/core/escape-markup';
@@ -254,7 +254,7 @@ export class TouchPanelView {
     if (control.kind === 'button') { element.setPointerCapture(pointerEvent.pointerId); this.press(control); return; }
     if (control.kind === 'knob') {
       this.hand = control.id;
-      knobDragT(pointerEvent, element, { min: control.min!, max: control.max!, step: control.step }, place(control, panel.values[control.id]), (fraction) => this.turn(control, fraction), () => this.drop());
+      knobDragTravel(pointerEvent, element, { minimum: control.min!, maximum: control.max!, step: control.step }, place(control, panel.values[control.id]), (fraction) => this.turn(control, fraction), () => this.drop());
     } else if (control.kind === 'fader') {
       // The cap stays under the finger: its way is the way of the track.
       pointerEvent.preventDefault();
@@ -305,7 +305,7 @@ export class TouchPanelView {
     const control = this.of(wheelEvent.target)?.[1];
     if (!control || this.edit || !panel.online || (control.kind !== 'knob' && control.kind !== 'fader')) return;
     wheelEvent.preventDefault();
-    this.turn(control, place(control, panel.values[control.id]) + wheelT(wheelEvent, { min: control.min!, max: control.max!, step: control.step }));
+    this.turn(control, place(control, panel.values[control.id]) + wheelTravel(wheelEvent, { minimum: control.min!, maximum: control.max!, step: control.step }));
   }
 
   /** The keys: the same work without a pointer. */
@@ -349,7 +349,7 @@ export class TouchPanelView {
     const pageText = target.closest<HTMLElement>('[data-tp-page]')?.dataset.tpPage;
     if (pageText !== undefined) {
       if (+pageText !== panel.reply.page) panel.post({ page: +pageText });
-      else if (this.edit) openDotKeyboard({ title: 'PAGE NAME', value: this.page.name, max: 16, done: (name) => panel.post({ name_page: { page: +pageText, name } }) });
+      else if (this.edit) openDotKeyboard({ title: 'PAGE NAME', value: this.page.name, maximum: 16, done: (name) => panel.post({ name_page: { page: +pageText, name } }) });
       return;
     }
     const key = target.closest<HTMLElement>('[data-tp-do]'), action = key?.dataset.tpDo;
@@ -376,7 +376,7 @@ export class TouchPanelView {
     }
     if (!chosen) return;
     const ask = (title: string, value: string, mostCharacters: number, done: (typed: string) => Record<string, unknown> | null) =>
-      openDotKeyboard({ title, value, max: mostCharacters, done: (typed) => { const fields = done(typed); if (fields) panel.post({ edit: { id: chosen.id, ...fields } }); } });
+      openDotKeyboard({ title, value, maximum: mostCharacters, done: (typed) => { const fields = done(typed); if (fields) panel.post({ edit: { id: chosen.id, ...fields } }); } });
     const askNumber = (limitKey: 'min' | 'max') => ask(limitKey.toUpperCase(), String(chosen[limitKey]), 8, (typed) => (typed.trim() && Number.isFinite(+typed) ? { [limitKey]: +typed } : null));
     switch (action) {
       case 'copy': this.pickNew(); panel.post({ copy: chosen.id }); return;
