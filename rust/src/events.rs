@@ -16,7 +16,7 @@ pub(crate) struct Events {
     list: VecDeque<(u64, Value)>,
     sequence: u64,
     /// The last value seen of each bound control.
-    seen: HashMap<String, Value>,
+    pub(crate) seen: HashMap<String, Value>,
 }
 
 impl Events {
@@ -51,6 +51,10 @@ impl Events {
         if self.seen.insert(id.to_string(), value.clone()).is_some_and(|old| old != *value) {
             self.push(id, "change", value);
         }
+    }
+    /// Forgets the last value of each control that is not in `left`. Why: a deleted control never comes back.
+    pub(crate) fn keep(&mut self, left: &std::collections::HashSet<String>) {
+        self.seen.retain(|id, _| left.contains(id));
     }
     /// Gives the events after number `number`, oldest first.
     pub(crate) fn after(&self, number: u64) -> Vec<Value> {

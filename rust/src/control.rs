@@ -40,6 +40,9 @@ pub(crate) fn text(value: &Value, or: &str, most: usize) -> String {
     if words.is_empty() { or.to_string() } else { words }
 }
 
+/// The most characters of the parameter's path of a bound control.
+const LONGEST_PATH: usize = 200;
+
 /// Gives a correct copy of control `control`: only known fields, inside the glass, a range with the minimum below the
 /// maximum. Errors: an unknown kind, a range that is empty, a selector without choices, or a binding to the panel itself.
 /// Why: the editor, the API and an edited file can all send a wrong control.
@@ -56,6 +59,9 @@ pub(crate) fn clean(control: &Value) -> Result<Value, String> {
     if let Some(path) = control["path"].as_str().filter(|path| !path.is_empty()) {
         if path.starts_with("touchpanel/") {
             return Err("a control cannot follow the touch panel itself".into());
+        }
+        if path.len() > LONGEST_PATH {
+            return Err(format!("path: at most {LONGEST_PATH} characters"));
         }
         cleaned["path"] = json!(path);
     }

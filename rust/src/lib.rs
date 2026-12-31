@@ -82,6 +82,14 @@ impl State {
     fn find(&self, id: &str) -> Option<Value> {
         self.controls().find(|control| control["id"] == id).cloned()
     }
+    /// Forgets the value, the hand and the last seen value of each control that is on no page. Why: a deleted control
+    /// never comes back, so its state would only fill the memory.
+    fn forget_deleted(&mut self) {
+        let left: HashSet<String> = self.controls().filter_map(|control| control["id"].as_str().map(String::from)).collect();
+        self.values.retain(|id, _| left.contains(id));
+        self.held.retain(|id| left.contains(id));
+        self.events.keep(&left);
+    }
     /// Gives the list of controls of the page that has control `id`. Why: edit, copy and delete change that list.
     fn home_of(&mut self, id: &str) -> Option<&mut Vec<Value>> {
         self.pages
@@ -138,8 +146,10 @@ pub fn events(since: Option<u64>) -> Value {
         wbs_plugin::params::want();
         let bound: Vec<String> = state.controls().filter(|control| control["path"].is_string()).filter_map(|control| control["id"].as_str().map(String::from)).collect();
         for id in bound {
-            let value = values[&id].clone();
-            state.events.sense(&id, &value);
+            // a control that another request added after the values were read has none yet
+            if let Some(value) = values.get(&id) {
+                state.events.sense(&id, value);
+            }
         }
     }
     json!({"seq": state.events.sequence(), "events": since.map(|number| state.events.after(number)).unwrap_or_default(), "values": values})
@@ -244,6 +254,7 @@ pub fn post(body: &Map<String, Value>) -> Result<Value, String> {
         let page_index = page_number(deleted_page, state.pages.len())?;
         state.pages.remove(page_index);
         state.page = state.page.min(state.pages.len() - 1);
+        state.forget_deleted();
         changed = true;
     }
     if let Some(adding) = body.get("add") {
@@ -285,8 +296,7 @@ pub fn post(body: &Map<String, Value>) -> Result<Value, String> {
     if let Some(id) = body.get("delete").and_then(Value::as_str) {
         let mut state = panel_state();
         state.home_of(id).ok_or_else(|| format!("no control {id}"))?.retain(|control| control["id"] != id);
-        state.values.remove(id);
-        state.held.remove(id);
+        state.forget_deleted();
         changed = true;
     }
     if changed {
