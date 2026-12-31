@@ -85,7 +85,7 @@ class PanelState {
     if (!Array.isArray(reply?.pages)) throw new Error('not a panel');
     const text = JSON.stringify({ ...reply, rev: 0 }), was = this.online;
     this.online = true;
-    this.rowOf(null); // reads the two-press marks before the first press needs them
+    if (!was) void this.parameters(); // the two-press marks, before the first press needs them: once for each time the Tap comes back
     if (text === this.shape && was) return;
     this.shape = text; this.reply = reply;
     this.pageListeners.forEach((listener) => listener());
@@ -128,10 +128,8 @@ class PanelState {
    * console) issue 400). Null until they were read. Why: a button that drives one asks before it posts.
    */
   marked: Map<string, string> | null = null;
-  private markedAskedAt = 0;
-  /** Gives the row of the table for a parameter path, or undefined. Reads the marks one time, and again after a minute. */
+  /** Gives the row of the table for a parameter path, or undefined. The marks are read when the Tap comes on line. */
   rowOf(path: string | null | undefined): string | undefined {
-    if (Date.now() - this.markedAskedAt > 60_000) { this.markedAskedAt = Date.now(); void this.parameters(); }
     return path ? this.marked?.get(path) : undefined;
   }
 }
