@@ -1,7 +1,7 @@
 [package]
 name = "wbs-touchpanel"
 description = "TOUCH PANEL BUILDER (the XTM's LOGIC → TOUCH PANEL BUILDER rack): pages of buttons, faders, knobs, meters, lamps and selectors that the user draws; each control is a parameter of the Tap and a block of LOGIC"
-version = "26.12.30"
+version = "26.12.31"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
