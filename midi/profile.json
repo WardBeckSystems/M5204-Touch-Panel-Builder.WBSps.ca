@@ -33,24 +33,29 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State",
+        "X-State",
+        "X-ParameterList",
         "X-Blocks"
       ],
       "parameters": [
         {
           "path": "touchpanel/button-4",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "touchpanel/button-5",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "touchpanel/button-6",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "touchpanel/fader-1",
+          "group": "parameter",
           "kind": "number",
           "min": -60.0,
           "max": 10.0,
@@ -59,6 +64,7 @@
         },
         {
           "path": "touchpanel/knob-7",
+          "group": "parameter",
           "kind": "number",
           "min": -60.0,
           "max": 10.0,
@@ -67,10 +73,12 @@
         },
         {
           "path": "touchpanel/lamp-8",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "touchpanel/meter-2",
+          "group": "parameter",
           "kind": "number",
           "min": -60.0,
           "max": 0.0,
@@ -79,6 +87,7 @@
         },
         {
           "path": "touchpanel/meter-3",
+          "group": "parameter",
           "kind": "number",
           "min": -60.0,
           "max": 0.0,
@@ -87,6 +96,7 @@
         },
         {
           "path": "touchpanel/page",
+          "group": "parameter",
           "kind": "number",
           "min": 0.0,
           "max": 31.0,
