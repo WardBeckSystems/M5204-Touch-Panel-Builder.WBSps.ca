@@ -6,100 +6,108 @@
    "unit": "api",
    "status": "skipped",
    "why": "--no-api",
-   "date": "2026-12-26T18:29:26Z",
-   "fingerprint": "fc165427a5a2bc9f3da9cbef2ce1e88d4fdfd386a3b99833800c43c433a0ea32",
-   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
-   "moduleCommit": "bbe43f2ce3d626f71166be48c62511e8204610f1",
+   "date": "2026-12-31T19:42:09Z",
+   "fingerprint": "58275be4779bdb25453e0cd3cc22e00010bf5ee7c223fddc8b181564955df42d",
+   "shellCommit": "d7595f9c8616b9f7eef14dcadcb651ff5351822b",
+   "moduleCommit": "80b1174fe05d9eb1f2700edfe22213783602feff",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "61d953f37a50"
+   "dependencies": "635a27929228"
   },
   "checks": {
    "format": 1,
    "unit": "checks",
    "status": "skipped",
    "why": "none listed",
-   "date": "2026-12-26T18:29:25Z",
-   "fingerprint": "fc165427a5a2bc9f3da9cbef2ce1e88d4fdfd386a3b99833800c43c433a0ea32",
-   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
-   "moduleCommit": "bbe43f2ce3d626f71166be48c62511e8204610f1",
+   "date": "2026-12-31T23:44:26Z",
+   "fingerprint": "58275be4779bdb25453e0cd3cc22e00010bf5ee7c223fddc8b181564955df42d",
+   "shellCommit": "882f8b48904169ebe51fdf0a8711e92c3fc41209",
+   "moduleCommit": "80b1174fe05d9eb1f2700edfe22213783602feff",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "61d953f37a50"
+   "dependencies": "635a27929228"
   },
   "golden": {
    "format": 1,
    "unit": "golden",
    "status": "pass",
    "why": "1 view(s) as stored",
-   "date": "2026-12-26T18:29:26Z",
-   "fingerprint": "fc165427a5a2bc9f3da9cbef2ce1e88d4fdfd386a3b99833800c43c433a0ea32",
-   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
-   "moduleCommit": "bbe43f2ce3d626f71166be48c62511e8204610f1",
+   "date": "2026-12-31T23:44:26Z",
+   "fingerprint": "58275be4779bdb25453e0cd3cc22e00010bf5ee7c223fddc8b181564955df42d",
+   "shellCommit": "882f8b48904169ebe51fdf0a8711e92c3fc41209",
+   "moduleCommit": "80b1174fe05d9eb1f2700edfe22213783602feff",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "61d953f37a50"
+   "dependencies": "635a27929228"
   },
   "links": {
    "format": 1,
    "unit": "links",
    "status": "pass",
-   "why": "4 pages, 24 links, external skipped",
-   "date": "2026-12-26T18:29:25Z",
-   "fingerprint": "fc165427a5a2bc9f3da9cbef2ce1e88d4fdfd386a3b99833800c43c433a0ea32",
-   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
-   "moduleCommit": "bbe43f2ce3d626f71166be48c62511e8204610f1",
+   "why": "5 pages (built-in check: relative paths; no anchors, no outside hosts)",
+   "date": "2026-12-31T23:44:26Z",
+   "fingerprint": "58275be4779bdb25453e0cd3cc22e00010bf5ee7c223fddc8b181564955df42d",
+   "shellCommit": "882f8b48904169ebe51fdf0a8711e92c3fc41209",
+   "moduleCommit": "80b1174fe05d9eb1f2700edfe22213783602feff",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "61d953f37a50"
+   "dependencies": "635a27929228"
   },
   "rust": {
    "format": 1,
    "unit": "rust",
    "status": "skipped",
    "why": "--no-rust",
-   "date": "2026-12-26T18:29:25Z",
-   "fingerprint": "fc165427a5a2bc9f3da9cbef2ce1e88d4fdfd386a3b99833800c43c433a0ea32",
-   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
-   "moduleCommit": "bbe43f2ce3d626f71166be48c62511e8204610f1",
+   "date": "2026-12-31T19:42:09Z",
+   "fingerprint": "58275be4779bdb25453e0cd3cc22e00010bf5ee7c223fddc8b181564955df42d",
+   "shellCommit": "d7595f9c8616b9f7eef14dcadcb651ff5351822b",
+   "moduleCommit": "80b1174fe05d9eb1f2700edfe22213783602feff",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "61d953f37a50"
+   "dependencies": "635a27929228"
   }
  },
  "sets": {
-  "61d953f37a50": [
+  "635a27929228": [
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/.github/complexity-baseline.json",
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/.github/workflows/complexity.yml",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/.github/workflows/links.yml",
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/.github/workflows/test.yml",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/.gitignore",
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/BLOCKS.md",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/LICENSE",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/NOTICE",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/README.md",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/TEST.md",
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/blocks.json",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/docs/bucket.png",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/docs/front-m5204-add.png",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/docs/front-m5204-control.png",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/docs/front-m5204-pages.png",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/docs/front.png",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/docs/pcb.png",
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/manual.json",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/midi/README.md",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/midi/profile.json",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/module-interface.json",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/module.json",
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/rust-toolchain.toml",
+   "SUB MODULE - Touch-Panel-Builder.WBSps.ca/rust/Cargo.lock",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/rust/Cargo.toml",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/rust/build.rs",
    "SUB MODULE - Touch-Panel-Builder.WBSps.ca/rust/examples/use_it.rs",
